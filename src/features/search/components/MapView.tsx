@@ -151,7 +151,8 @@ export function MapView({
         setReady(true);
       });
     } catch {
-      // 作る時点で失敗する（WebGL が無い、Worker を作れない）。
+      // 作る時点で失敗する（WebGL が無い、Worker を作れない）。外の仕組み（地図）の失敗を映すので、描く前に分かる値ではない。
+      // oxlint-disable-next-line react/set-state-in-effect
       setCannotDraw(true);
       onCannotDrawRef.current?.();
       return;
