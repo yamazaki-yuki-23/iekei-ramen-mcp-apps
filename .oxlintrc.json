@@ -24,6 +24,7 @@
     "no-var": "error",
     "prefer-const": "error",
     "react/react-in-jsx-scope": "off",
+    "react/exhaustive-effect-dependencies": "off",
     "unicorn/prefer-add-event-listener": "off",
     "no-underscore-dangle": [
       "error",
