@@ -31,7 +31,9 @@ test("ページの下から開き、種類と本文を送ると、前のペー�
     .click();
   await expect(page).toHaveURL(/\/feedback\/$/);
   await expect(page.getByRole("heading", { level: 1, name: "ご意見・ご要望" })).toBeVisible();
-  await expect(page.getByText(/返信はしません。/)).toBeVisible();
+  await expect(page.getByText(/個人情報は書かないでください。/)).toBeVisible();
+  // 「返信はしません」は書かない（オーナーの判断、2026-12-02）。
+  await expect(page.getByText(/返信/)).toHaveCount(0);
   await page.getByRole("radio", { name: "不満・不具合" }).check();
   await page.getByLabel("内容").fill("地図の印が重なって押しにくい");
   await expect(page.getByText("14 / 500 字")).toBeVisible();

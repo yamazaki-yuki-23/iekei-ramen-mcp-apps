@@ -15,7 +15,7 @@ export const FEEDBACK_KINDS = [
   { value: "other", label: "その他" },
 ] as const;
 
-export const FEEDBACK_ACCEPTED = "受け取りました。ありがとうございます。返信はしません。";
+export const FEEDBACK_ACCEPTED = "受け取りました。ありがとうございます。";
 
 /** サイト全体の 1 日の上限に届いたとき。 */
 export const FEEDBACK_PAUSED = "今日は受付を一時停止しています。明日以降にお試しください";

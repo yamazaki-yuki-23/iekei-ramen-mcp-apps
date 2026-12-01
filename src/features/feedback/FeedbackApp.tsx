@@ -11,7 +11,7 @@ import {
 import styles from "./styles/feedback.module.css";
 
 const LEAD = "使いにくいところや、ほしい機能を教えてください。サインインは不要です。";
-const PRIVATE = "返信はしません。名前・メールアドレスなどの個人情報は書かないでください。";
+const PRIVATE = "名前・メールアドレスなどの個人情報は書かないでください。";
 const PAGE_NOTE = "送ると、この画面の前に開いていたページの URL（パスだけ）も一緒に届きます。";
 const FAILED = "送信できませんでした。もう一度お試しください";
 
