@@ -151,6 +151,7 @@
 .btn:focus-visible,
 .primary:focus-visible,
 .back:focus-visible,
+.feedback:focus-visible,
 .brand:focus-visible {
   /* 焦点は 2 色の輪（DESIGN.md）。黄だけだと明るい面で見失う。 */
   outline: 3px solid var(--color-focus-ring);
@@ -169,6 +170,13 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* ご意見・ご要望の入口（#449）。見た目は .back と同じ文字のリンク。<a> なので高さを持たせる。 */
+.feedback {
+  composes: back;
+  display: inline-flex;
+  align-items: center;
 }
 
 .result {

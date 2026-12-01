@@ -87,7 +87,7 @@
 ```
 iekei-ramen/
 ├─ index.html・mcp-app.html          入口の HTML（Vite の決まりでルート。URL と 1 対 1）
-├─ match/・camera/・shindan/         各ページの index.html だけ
+├─ match/・camera/・shindan/・feedback/ 各ページの index.html だけ
 ├─ server/                           サーバー側（Workers と手元の Node）。ブラウザには載らない
 │  ├─ worker.ts・main.ts・server.ts 入口と、tool の登録
 │  ├─ tools/                        tool（1 tool 1 ファイル。ファイル名は tool の名前）
@@ -104,7 +104,8 @@ iekei-ramen/
    │  │  └─ styles/                  search.module.css・main-web.css
    │  ├─ match/                      家系マッチ（main.tsx・MatchApp.tsx・components/・hooks/・lib/・utils/・styles/）
    │  ├─ camera/                     家系カメラ（main.tsx・CameraApp.tsx・components/・lib/・utils/・styles/）
-   │  └─ shindan/                    家系タイプ診断（main.tsx・ShindanApp.tsx・components/・utils/・styles/）
+   │  ├─ shindan/                    家系タイプ診断（main.tsx・ShindanApp.tsx・components/・utils/・styles/）
+   │  └─ feedback/                   ご意見・ご要望（main.tsx・FeedbackApp.tsx・styles/、#449）
    ├─ components/                    共有の部品（BrandMark・LegalLinks・TabBar・Pending）
    ├─ hooks/                         共有のフック（use-slow）
    ├─ lib/                           共有で外部に触るもの（feed・sound・browser-position）

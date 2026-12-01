@@ -267,6 +267,10 @@ function Result({
       <button type="button" className={styles.back} onClick={onRetry}>
         もう一度診断する
       </button>
+      {/* ご意見・ご要望の入口（#449）。結果の出口（近くの家系を探す）より弱く、いちばん下に置く。 */}
+      <a className={styles.feedback} href="/feedback/">
+        ご意見・ご要望を送る
+      </a>
     </section>
   );
 }

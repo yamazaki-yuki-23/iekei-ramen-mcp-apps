@@ -25,11 +25,17 @@ export default defineConfig(({ mode }) => ({
     sourcemap: isDevelopment ? "inline" : undefined,
     cssMinify: !isDevelopment,
     minify: !isDevelopment,
-    // Web は 3 枚: トップ（index.html）と家系マッチ（match/index.html、#166・#181）と家系タイプ診断（shindan/index.html、#167）。
+    // Web のページ: トップ・家系マッチ（#166・#181）・家系タイプ診断（#167）・家系カメラ（#190）・ご意見・ご要望（feedback/index.html、#449）。
     rollupOptions: {
       input:
         mode === "web"
-          ? ["index.html", "match/index.html", "shindan/index.html", "camera/index.html"]
+          ? [
+              "index.html",
+              "match/index.html",
+              "shindan/index.html",
+              "camera/index.html",
+              "feedback/index.html",
+            ]
           : "mcp-app.html",
     },
     outDir: mode === "web" ? "dist/web" : "dist",

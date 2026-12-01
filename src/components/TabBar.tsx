@@ -13,7 +13,7 @@ const props = (o: Record<string, string | number>) =>
  * 「探し方」（迷ったら・店名で・現在地から・地図で）は「探す」の画面の中の切り替えに残す。
  * 中身（アイコンの絵）は src/utils/tabbar.ts。都道府県・店の静的なページも同じものから描く。
  */
-export function TabBar({ current }: { current: TabKey }) {
+export function TabBar({ current }: { current?: TabKey }) {
   return (
     <nav className={styles.bar} aria-label="機能" data-tabbar>
       <ul>

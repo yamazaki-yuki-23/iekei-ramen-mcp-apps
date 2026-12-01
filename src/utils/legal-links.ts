@@ -8,9 +8,11 @@
 export const LEGAL_LINKS = [
   { href: "/privacy", label: "プライバシーポリシー" },
   { href: "/terms", label: "利用規約" },
+  // ご意見・ご要望（#449）。規約の横に置き、全ページの下から開けるようにする。
+  { href: "/feedback/", label: "ご意見・ご要望を送る" },
 ] as const;
 
 /** 静的なページ用の HTML。 */
 export function legalLinksHtml(): string {
-  return `<nav class="legal-links" aria-label="規約">${LEGAL_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join("")}</nav>`;
+  return `<nav class="legal-links" aria-label="このサイトについて">${LEGAL_LINKS.map((l) => `<a href="${l.href}">${l.label}</a>`).join("")}</nav>`;
 }

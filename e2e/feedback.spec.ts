@@ -1,0 +1,82 @@
+/**
+ * ご意見・ご要望（#449）。全ページの下から開いて送れる。受け口（/feedback/send）は E2E の静的サーバーに
+ * 無いので、ブラウザで受けて中身を見る（店のページの報告と同じ）。
+ */
+import { expect, type Page } from "@playwright/test";
+import { test } from "./fixtures";
+import { FEEDBACK_ACCEPTED, FEEDBACK_PAUSED } from "../src/utils/feedback-messages";
+
+const SHOP = "http://localhost:3134/shop/way-884336378/";
+test.use({ viewport: { width: 390, height: 844 } });
+
+async function answer(page: Page, status: number, message: string) {
+  const bodies: unknown[] = [];
+  await page.route("**/feedback/send", async (route) => {
+    bodies.push(route.request().postDataJSON());
+    await route.fulfill({
+      status,
+      contentType: "application/json",
+      body: JSON.stringify({ message }),
+    });
+  });
+  return bodies;
+}
+
+test("ページの下から開き、種類と本文を送ると、前のページのパスも一緒に届く", async ({ page }) => {
+  const bodies = await answer(page, 201, FEEDBACK_ACCEPTED);
+  await page.goto(SHOP);
+  await page
+    .getByRole("navigation", { name: "このサイトについて" })
+    .getByRole("link", { name: "ご意見・ご要望を送る" })
+    .click();
+  await expect(page).toHaveURL(/\/feedback\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "ご意見・ご要望" })).toBeVisible();
+  await expect(page.getByText(/返信はしません。/)).toBeVisible();
+  await page.getByRole("radio", { name: "不満・不具合" }).check();
+  await page.getByLabel("内容").fill("地図の印が重なって押しにくい");
+  await expect(page.getByText("14 / 500 字")).toBeVisible();
+  // 押せるものは 44px 以上（DESIGN.md 7 節）。
+  for (const el of [
+    page.getByRole("button", { name: "送る" }),
+    page.locator("label", { has: page.getByRole("radio", { name: "要望" }) }),
+  ])
+    expect((await el.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.getByRole("button", { name: "送る" }).click();
+  await expect(page.getByRole("status")).toHaveText(FEEDBACK_ACCEPTED);
+  expect(bodies).toEqual([
+    { kind: "complaint", body: "地図の印が重なって押しにくい", page: "/shop/way-884336378/" },
+  ]);
+  await expect(page.getByRole("link", { name: "元のページへ戻る" })).toHaveAttribute(
+    "href",
+    "/shop/way-884336378/",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+});
+
+test("1 日の上限で止めているときは、サーバーの文を失敗として読み上げ、本文を消さない", async ({
+  page,
+}) => {
+  await answer(page, 503, FEEDBACK_PAUSED);
+  await page.goto("http://localhost:3134/feedback/");
+  await page.getByLabel("内容").fill("要望です");
+  await page.getByRole("button", { name: "送る" }).click();
+  await expect(page.getByRole("alert")).toHaveText(FEEDBACK_PAUSED);
+  await expect(page.getByLabel("内容")).toHaveValue("要望です");
+});
+
+test("キーボードだけで種類を選んで送れる", async ({ page }) => {
+  const bodies = await answer(page, 201, FEEDBACK_ACCEPTED);
+  await page.goto("http://localhost:3134/feedback/");
+  await page.getByRole("radio", { name: "要望" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("radio", { name: "その他" })).toBeChecked();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("内容")).toBeFocused();
+  await page.keyboard.type("その他の声");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "送る" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toHaveText(FEEDBACK_ACCEPTED);
+  expect(bodies).toEqual([{ kind: "other", body: "その他の声" }]);
+});
