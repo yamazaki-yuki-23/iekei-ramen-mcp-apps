@@ -9,7 +9,13 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { createTestHarness, unstable_readConfig, type TestHarness } from "wrangler";
 import { feedbackQuery } from "../scripts/dev/feedback-query.ts";
 import { DAILY_LIMITS } from "../server/lib/sign-in-gate";
-import { FEEDBACK_ACCEPTED, FEEDBACK_PATH, FEEDBACK_PAUSED } from "../src/utils/feedback-messages";
+import {
+  FEEDBACK_ACCEPTED,
+  FEEDBACK_MAX,
+  FEEDBACK_PATH,
+  FEEDBACK_PAUSED,
+  FEEDBACK_PREFIX_MAX,
+} from "../src/utils/feedback-messages";
 
 const config = unstable_readConfig(
   { config: fileURLToPath(new URL("../wrangler.jsonc", import.meta.url)) },
@@ -123,7 +129,8 @@ it("4KiB を超える本文・形の違う本文は断り、その日の枠を�
   expect((await send({ ...ok, body: "x".repeat(5000) })).status).toBe(413);
   for (const [i, body] of [
     { ...ok, body: " " },
-    { ...ok, body: "家".repeat(501) },
+    // 本文 500 字＋診断の接頭辞 40 字まで（#449）。それを 1 字でも超えたら断る。
+    { ...ok, body: "家".repeat(FEEDBACK_MAX + FEEDBACK_PREFIX_MAX + 1) },
     { ...ok, kind: "bug" },
     { ...ok, page: "https://other.example/" },
     { ...ok, page: "/search?q=secret" },
@@ -131,9 +138,14 @@ it("4KiB を超える本文・形の違う本文は断り、その日の枠を�
     { kind: "request" },
   ].entries())
     expect((await send(body, { "CF-Connecting-IP": `bad-${i}` })).status).toBe(400);
-  expect((await send({ ...ok, body: "家".repeat(500) }, { "CF-Connecting-IP": "x" })).status).toBe(
-    201,
-  );
+  expect(
+    (
+      await send(
+        { ...ok, body: "家".repeat(FEEDBACK_MAX + FEEDBACK_PREFIX_MAX) },
+        { "CF-Connecting-IP": "x" },
+      )
+    ).status,
+  ).toBe(201);
   expect((await rows()).results).toHaveLength(1);
 });
 

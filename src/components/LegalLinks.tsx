@@ -4,7 +4,8 @@ import { LEGAL_LINKS } from "../utils/legal-links";
 export function LegalLinks() {
   return (
     <nav className="legal-links" aria-label="このサイトについて">
-      {LEGAL_LINKS.map((l) => (
+      {/* いま開いているページへのリンクは出さない（/feedback/ の下に自分へのリンクが出ていた。#449）。 */}
+      {LEGAL_LINKS.filter((l) => l.href !== window.location.pathname).map((l) => (
         <a key={l.href} href={l.href}>
           {l.label}
         </a>

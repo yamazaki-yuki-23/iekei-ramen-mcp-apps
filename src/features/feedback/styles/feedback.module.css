@@ -170,16 +170,67 @@
   font-weight: var(--font-weight-bold);
 }
 
-.done p {
+/* 診断から来たときの札（#449）。淡い茶赤の面に、強い茶赤の字。 */
+.context {
+  align-self: flex-start;
   margin: 0;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: var(--font-size-note);
+  font-weight: var(--font-weight-bold);
+}
+
+.textarea::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* 送った後の控え（#449）。食券と同じ手触り: 白い面・醤油色の 2px の枠。 */
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width-strong) solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.receiptTitle {
+  margin: 0;
+  font-size: var(--font-text-md-size);
+  font-weight: var(--font-weight-bold);
+}
+
+.sentText {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--border-width-strong) solid var(--color-border-strong);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-note);
   line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.textLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min-size);
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* 焦点は 2 色の輪（DESIGN.md 7 節）。ファイルの末尾に置く。 */
 .brand:focus-visible,
 .kind:has(input:focus-visible),
 .textarea:focus-visible,
-.primary:focus-visible {
+.primary:focus-visible,
+.textLink:focus-visible {
   outline: 3px solid var(--color-focus-ring);
   outline-offset: 1px;
   box-shadow: 0 0 0 5px var(--color-focus-edge);

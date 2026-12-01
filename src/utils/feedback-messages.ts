@@ -9,6 +9,13 @@ export const FEEDBACK_PATH = "/feedback/send";
 /** 本文の上限。入力欄の maxLength とサーバーの検査で同じ値を使う。 */
 export const FEEDBACK_MAX = 500;
 
+/**
+ * 診断から来たとき、本文の頭に付ける「【診断: <タイプ名>・当たってた】」の長さの上限。サーバーは
+ * 本文を FEEDBACK_MAX + これまで受け付ける（利用者が 500 字書いても、接頭辞で断られないように）。
+ * どのタイプでも収まることは features/feedback/utils/shindan-context.test.ts が確かめる。
+ */
+export const FEEDBACK_PREFIX_MAX = 40;
+
 export const FEEDBACK_KINDS = [
   { value: "request", label: "要望" },
   { value: "complaint", label: "不満・不具合" },

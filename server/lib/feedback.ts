@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { FEEDBACK_KINDS, FEEDBACK_MAX } from "../../src/utils/feedback-messages.ts";
+import {
+  FEEDBACK_KINDS,
+  FEEDBACK_MAX,
+  FEEDBACK_PREFIX_MAX,
+} from "../../src/utils/feedback-messages.ts";
 
 const KINDS = FEEDBACK_KINDS.map((k) => k.value) as [
   (typeof FEEDBACK_KINDS)[number]["value"],
@@ -8,7 +12,12 @@ const KINDS = FEEDBACK_KINDS.map((k) => k.value) as [
 
 export const FeedbackSchema = z.strictObject({
   kind: z.enum(KINDS),
-  body: z.string().trim().min(1).max(FEEDBACK_MAX),
+  // 診断から来たときは、画面が本文の頭に「【診断: …】」を付けて送る（#449）。
+  body: z
+    .string()
+    .trim()
+    .min(1)
+    .max(FEEDBACK_MAX + FEEDBACK_PREFIX_MAX),
   // 送った画面。パスだけ（検索の語などが入る ? 以降は持たない）。
   page: z
     .string()

@@ -9,6 +9,7 @@ import {
   FEEDBACK_PATH,
 } from "../../utils/feedback-messages";
 import styles from "./styles/feedback.module.css";
+import { placeholderFor, shindanContext } from "./utils/shindan-context";
 
 const LEAD = "使いにくいところや、ほしい機能を教えてください。サインインは不要です。";
 const PRIVATE = "名前・メールアドレスなどの個人情報は書かないでください。";
@@ -34,7 +35,11 @@ function previousPage(): string | undefined {
 export function FeedbackApp() {
   const id = useId();
   const [page] = useState(previousPage);
+  // 診断の結果の札から来たとき（#449）。開いたときに 1 度だけ読む。
+  const [context] = useState(() => shindanContext(window.location.search));
   const [length, setLength] = useState(0);
+  // 送った内容（送った後に灰色で見せる。React の文字として出すのでエスケープされる）。
+  const [sent, setSent] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [error, setError] = useState("");
 
@@ -42,6 +47,7 @@ export function FeedbackApp() {
     event.preventDefault();
     if (state === "sending") return;
     const data = new FormData(event.currentTarget);
+    const text = String(data.get("body") ?? "").trim();
     setState("sending");
     try {
       const response = await fetch(FEEDBACK_PATH, {
@@ -49,7 +55,8 @@ export function FeedbackApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           kind: String(data.get("kind") ?? ""),
-          body: String(data.get("body") ?? ""),
+          // 診断から来たときは頭に「【診断: <タイプ名>・当たってた】」を付ける（画面の欄には入れない）。
+          body: `${context?.prefix ?? ""}${text}`,
           ...(page ? { page } : {}),
         }),
       });
@@ -61,6 +68,7 @@ export function FeedbackApp() {
             : FAILED,
         );
       }
+      setSent(text);
       setState("sent");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : FAILED);
@@ -78,15 +86,32 @@ export function FeedbackApp() {
         <h1 className={styles.title}>ご意見・ご要望</h1>
         {state === "sent" ? (
           <div className={styles.done}>
-            <p role="status">{FEEDBACK_ACCEPTED}</p>
-            <a className={styles.primary} href={page ?? "/"}>
-              {page ? "元のページへ戻る" : "トップへ戻る"}
-            </a>
+            <div className={styles.receipt}>
+              <p role="status" className={styles.receiptTitle}>
+                {FEEDBACK_ACCEPTED}
+              </p>
+              <p className={styles.sentText}>送った内容: {sent}</p>
+            </div>
+            {context ? (
+              <>
+                <a className={styles.primary} href="/match/">
+                  近くの家系を探す
+                </a>
+                <a className={styles.textLink} href="/shindan/">
+                  家系タイプ診断へ戻る
+                </a>
+              </>
+            ) : (
+              <a className={styles.primary} href={page ?? "/"}>
+                {page ? "元のページへ戻る" : "トップへ戻る"}
+              </a>
+            )}
           </div>
         ) : (
           <form className={styles.form} onSubmit={(event) => void submit(event)}>
             <p className={styles.lead}>{LEAD}</p>
             <p className={styles.note}>{PRIVATE}</p>
+            {context && <p className={styles.context}>{context.label}</p>}
             <fieldset className={styles.kinds} disabled={state === "sending"}>
               <legend>種類</legend>
               <div className={styles.kindRow}>
@@ -113,6 +138,7 @@ export function FeedbackApp() {
                 required
                 rows={6}
                 maxLength={FEEDBACK_MAX}
+                placeholder={placeholderFor(context)}
                 aria-describedby={`${id}-count`}
                 disabled={state === "sending"}
                 onChange={(event) => setLength(event.currentTarget.value.length)}
