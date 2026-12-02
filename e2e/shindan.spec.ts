@@ -57,6 +57,22 @@ test("6 問を 1 タップずつ答えると、結果のカードと食べ方の
     "href",
     /url=https%3A%2F%2Fiekeiramen\.com%2Fshindan%2Fsansoryu%2F/,
   );
+  // 結果への声の札（#449）。押すとひと言を書く画面へ移るだけ。URL に入るのはタイプと当たり外れだけ。
+  await expect(
+    page.getByRole("heading", { level: 3, name: "この結果、当たってた？" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "当たってた" })).toHaveAttribute(
+    "href",
+    "/feedback/?from=shindan&type=sansoryu&verdict=hit",
+  );
+  await expect(page.getByRole("link", { name: "ちょっと違う" })).toHaveAttribute(
+    "href",
+    "/feedback/?from=shindan&type=sansoryu&verdict=miss",
+  );
+  for (const name of ["当たってた", "ちょっと違う"])
+    expect((await page.getByRole("link", { name }).boundingBox())!.height).toBeGreaterThanOrEqual(
+      44,
+    );
   expect(sent).toEqual([]);
   await page.getByRole("link", { name: "近くの家系を探す" }).click();
   await expect(page).toHaveURL(/\/match\/$/);

@@ -4,6 +4,7 @@
     "index.html",
     "src/features/match/main.tsx",
     "src/features/shindan/main.tsx",
+    "src/features/feedback/main.tsx",
     "src/features/camera/main.tsx",
     "mcp-app.html",
     "src/features/search/main-mcp.tsx",

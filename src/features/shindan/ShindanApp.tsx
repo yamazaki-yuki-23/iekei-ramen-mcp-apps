@@ -17,6 +17,9 @@ import { Face } from "./components/Face";
 import styles from "./styles/shindan.module.css";
 
 const focusHeading = (el: HTMLHeadingElement | null) => el?.focus();
+const VERDICT_NOTE = "押すと、ひと言を書く画面へ。サインインは不要です。";
+const verdictUrl = (key: string, verdict: "hit" | "miss") =>
+  `/feedback/?${new URLSearchParams({ from: "shindan", type: key, verdict })}`;
 
 /** シェアされた URL（/shindan/<タイプ>/）から来たら、その友達のタイプ。URL に入るのはタイプだけ。 */
 function friendFromUrl(): AnyType | null {
@@ -267,6 +270,22 @@ function Result({
       <button type="button" className={styles.back} onClick={onRetry}>
         もう一度診断する
       </button>
+      {/*
+       * 結果への声（#449、デザイナーの案）。押すとひと言を書く画面へ移るだけで、ここでは何も送らない。
+       * URL に入れるのはタイプと当たり外れだけ（回答は入れない）。
+       */}
+      <section className={styles.verdict} aria-labelledby={`${type.key}-verdict`}>
+        <h3 id={`${type.key}-verdict`}>この結果、当たってた？</h3>
+        <div className={styles.verdictRow}>
+          <a className={styles.verdictBtn} href={verdictUrl(type.key, "hit")}>
+            当たってた
+          </a>
+          <a className={styles.verdictBtn} href={verdictUrl(type.key, "miss")}>
+            ちょっと違う
+          </a>
+        </div>
+        <p className={styles.verdictNote}>{VERDICT_NOTE}</p>
+      </section>
     </section>
   );
 }

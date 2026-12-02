@@ -15,6 +15,7 @@
       "/health",
       "/whereami",
       "/reports",
+      "/feedback/send",
       "/authorize",
       "/callback/google",
       "/token",
@@ -57,6 +58,8 @@
   "ratelimits": [
     { "name": "GEOCODE_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "REPORT_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+    // ご意見・ご要望（#449）。接続元ごとに 1 分 3 件。サイト全体の 1 日 100 件は SIGN_IN_GATE が数える。
+    { "name": "FEEDBACK_LIMITER", "namespace_id": "1005", "simple": { "limit": 3, "period": 60 } },
     // 動的クライアント登録（/register）。1 回ごとに KV へ書くので、連打で書き込み枠を使い切らせない（#259）。
     // Claude・ChatGPT は自社のサーバーから登録し、多くの利用者が同じ IP になるので緩くしてある。
     { "name": "REGISTER_LIMITER", "namespace_id": "1003", "simple": { "limit": 30, "period": 60 } },
@@ -124,6 +127,7 @@
           "/health",
           "/whereami",
           "/reports",
+          "/feedback/send",
           "/authorize",
           "/callback/google",
           "/token",
@@ -162,6 +166,11 @@
           "name": "AUTHORIZE_LIMITER",
           "namespace_id": "2004",
           "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "FEEDBACK_LIMITER",
+          "namespace_id": "2005",
+          "simple": { "limit": 3, "period": 60 },
         },
       ],
       "durable_objects": {

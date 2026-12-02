@@ -16,6 +16,7 @@
     "data:geocode": "node scripts/data/geocode-verified.ts",
     "data:build": "node scripts/data/build-dataset.ts",
     "reports": "node scripts/dev/reports.ts",
+    "feedback": "node scripts/dev/feedback.ts",
     "build:ui": "cross-env NODE_ENV=production vite build && node scripts/build/embed-html.ts && cross-env NODE_ENV=production vite build --mode web && node scripts/build/build-seo.ts",
     "build": "npm run build:ui && tsc --noEmit",
     "dev": "cross-env NODE_ENV=development npm run build:ui && tsx server/main.ts",

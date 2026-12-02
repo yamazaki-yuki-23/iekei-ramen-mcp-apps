@@ -19,7 +19,11 @@
  * ponytail: 接続元ごとの数なので、多くの接続元から同時に来れば枠は尽きうる。そのときは全体の上限を足す。
  */
 
-export const DAILY_LIMITS = { authorize: 50, register: 300 } as const;
+/*
+ * `feedback` だけは接続元ごとではなく、**サイト全体で 1 つ**の数（ご意見・ご要望、#449。D1 の書き込みの上限）。
+ * 呼ぶ側が名前を 1 つに決めて数える（server/lib/feedback-endpoint.ts）。
+ */
+export const DAILY_LIMITS = { authorize: 50, register: 300, feedback: 100 } as const;
 export type SignInEntry = keyof typeof DAILY_LIMITS;
 
 type Count = { day: string; count: number };

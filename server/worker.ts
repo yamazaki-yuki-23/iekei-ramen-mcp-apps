@@ -22,6 +22,8 @@ import { geocodeCacheStore } from "./lib/geocode-cache.ts";
 import { allowSignIn, SignInGate, type SignInEntry } from "./lib/sign-in-gate.ts";
 import { recordUsage, usageEvent } from "./lib/usage.ts";
 import { d1Visits } from "./lib/visits.ts";
+import { handleFeedback } from "./lib/feedback-endpoint.ts";
+import { FEEDBACK_PATH } from "../src/utils/feedback-messages.ts";
 import { handleReport } from "./lib/report-endpoint.ts";
 import { MAP_TILES_PATH, serveMapTiles } from "./lib/map-tiles.ts";
 import { readLimited } from "./utils/read-limited.ts";
@@ -34,6 +36,8 @@ interface Env extends AuthEnv {
   /** 地名検索（Nominatim）の連打止め。接続元ごとに数える。 */
   GEOCODE_LIMITER?: RateLimit;
   REPORT_LIMITER?: RateLimit;
+  /** ご意見・ご要望の連打止め。接続元ごとに 1 分 3 件（#449）。 */
+  FEEDBACK_LIMITER?: RateLimit;
   /** 動的クライアント登録（/register）の連打止め。接続元ごとに数える（#259）。 */
   REGISTER_LIMITER?: RateLimit;
   /** 許可画面（GET /authorize）の連打止め。接続元ごとに数える（#427）。 */
@@ -223,6 +227,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const origin = url.origin;
 
   if (url.pathname === "/reports") return handleReport(request, env);
+  if (url.pathname === FEEDBACK_PATH) return handleFeedback(request, env);
   if (url.pathname === MAP_TILES_PATH) return serveMapTiles(request, env.MAP_TILES);
 
   if (request.method === "OPTIONS") {

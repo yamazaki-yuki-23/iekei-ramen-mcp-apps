@@ -459,8 +459,10 @@ test("スマホ幅でも、下の規約のリンクは 44px で押せ、見出�
   await page.context().setGeolocation(YOKOHAMA);
   for (const path of ["/", "/match/", "/shindan/", "/camera/", "/area/kanagawa/", "/connect"]) {
     await page.goto(`http://localhost:3134${path}`);
-    const links = page.getByRole("navigation", { name: "規約" }).getByRole("link");
-    await expect(links).toHaveCount(2);
+    const links = page.getByRole("navigation", { name: "このサイトについて" }).getByRole("link");
+    // 規約 2 つと、ご意見・ご要望（#449）。
+    await expect(links).toHaveCount(3);
+    await expect(links.last()).toHaveAttribute("href", "/feedback/");
     for (const box of await links.evaluateAll((els) =>
       els.map((el) => el.getBoundingClientRect().height),
     ))
