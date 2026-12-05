@@ -1107,6 +1107,8 @@ describe("公式で確かめた開店・閉店のページ（#345）", () => {
     expect(now.indexOf("試験家 日付なし")).toBeLessThan(now.indexOf("試験家 新店"));
     // 開店も閉店も示していない記録は載せない。
     expect(html).not.toContain("試験家 確かめただけ");
+    // 一覧の上の説明は 1 文だけ（#459。開店前の店を載せない・月の分け方は docs に書く）。
+    expect(html).toContain('<p class="seo-lead">公式の情報で開店・閉店を確かめた店です。</p>');
   });
 
   it("月は出来事の日付で決め、営業時間を確かめ直しても動かさない（#457）", () => {

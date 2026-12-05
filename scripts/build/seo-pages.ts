@@ -526,8 +526,7 @@ const newsSection = (label: string, list: NewsEntry[]) =>
  * /new/ には今月を含む直近 3 か月だけを出し、それより前は月ごとのページ /new/YYYY-MM/ に出す（#358）。
  */
 const NEW_RECENT_MONTHS = 3;
-const newLead =
-  '<p class="seo-lead">公式の情報で開店・閉店を確かめた店です。開店前の店は載せません。月は公式の開店日・閉店日で分け、書いていない店は確かめた月に入れます。</p>';
+const newLead = '<p class="seo-lead">公式の情報で開店・閉店を確かめた店です。</p>';
 const monthLabel = (month: string) =>
   `${Number(month.slice(0, 4))}年${Number(month.slice(5, 7))}月`;
 
