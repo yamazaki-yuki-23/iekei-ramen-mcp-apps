@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { domesticPhone, REPORT_KINDS, seoPages } from "../scripts/build/seo-pages.ts";
+import { CHAINS, domesticPhone, REPORT_KINDS, seoPages } from "../scripts/build/seo-pages.ts";
 import { ReportSchema } from "../src/lib/reports";
 import { type Shop } from "../src/types";
 import { CONFIDENCE } from "../src/utils/labels";
@@ -133,6 +133,8 @@ describe("静的SEOページ", () => {
           path === "/new/" ||
           path === "/area/" ||
           path.startsWith("/area/") ||
+          // ② の系列（対応表のブランド）は、記録が無くても店名から作られる（#461）。
+          path.startsWith("/chain/") ||
           path.startsWith("/shop/"),
       ).toBe(true);
       titles.push(html.match(/<title>(.*?)<\/title>/)![1]);
@@ -168,7 +170,9 @@ describe("静的SEOページ", () => {
         [...byCity.values()].filter(
           (list) => list.filter((s) => s.confidence !== "candidate").length >= 2,
         ).length +
-        data.filter((s) => s.confidence !== "candidate").length,
+        data.filter((s) => s.confidence !== "candidate").length +
+        // ② の系列のページ（#461）。記録を渡していないので、対応表のブランドだけ。
+        [...files.keys()].filter((path) => path.startsWith("/chain/")).length,
     );
   });
 });
@@ -525,19 +529,61 @@ describe("系列のページ（#309）", () => {
     );
     expect(html).toContain("<h1>町田商店の<wbr>家系ラーメン<wbr>店舗一覧</h1>");
     expect(html).toContain(
-      'content="町田商店の店舗一覧（2軒）を都道府県ごとに探せます。系列や店の公式の情報で確かめた店を載せています（運営元のサイトではありません）。住所・Google マップの道順まで。"',
+      'content="町田商店の店舗一覧（2軒）を都道府県ごとに探せます（運営元のサイトではありません）。住所・Google マップの道順まで。"',
     );
     expect(html).not.toMatch(
       /<title>[^<]*(候補|判定した結果)|description" content="[^"]*(候補|判定した結果)/,
     );
     // 都道府県の並び順（神奈川県より東京都が先）で見出しを置く。
     expect(html.indexOf('id="pref-tokyo"')).toBeLessThan(html.indexOf('id="pref-kanagawa"'));
-    expect(html).toContain("系列や店の公式の情報で確かめた店です。");
+    // ① と ② のどちらのページにも当てはまる一言だけ（#461。違いはページに書かない）。
+    expect(html).toContain(
+      '<p class="seo-lead">違う店を見つけたら、店のページから教えてください。</p>',
+    );
+    expect(html).not.toContain("公式の情報で確かめた店");
     expect(files.get("/sitemap.xml")).toContain(`https://iekeiramen.com${path}`);
     expect(files.get("/area/")).toContain(`href="${path}">町田商店<span>2 軒</span>`);
     // 1 軒だけの系列は作らない。系列の記録が無ければ、都道府県の一覧に「系列」の段も出さない。
     expect([...files.keys()].some((key) => key.includes(encodeURIComponent("一軒家")))).toBe(false);
     expect(seoPages(shops).files.get("/area/")).not.toContain('id="chains"');
+  });
+
+  it("② の系列（対応表のブランド）は店名の照合で拾い、① の系列は確かめた記録だけで決める（#461）", () => {
+    const list = [
+      near("node/901", "武蔵家", 35.5),
+      near("node/902", "横浜家系ラーメン 武蔵家 菊名店", 35.51),
+      near("node/903", "横浜家系ラーメン 町田商店", 35.52),
+      near("node/904", "町田商店 本店", 35.53),
+    ];
+    const { files: built } = seoPages(list, new Map());
+    const page = built.get("/chain/musashiya/")!;
+    expect(page).toContain("<title>武蔵家の店舗一覧（2軒）｜");
+    expect(page).not.toContain("公式の情報で確かめた店");
+    expect(built.get("/area/")).toContain('href="/chain/musashiya/">武蔵家<span>2 軒</span>');
+    // ① の町田商店は、店名が当たっても記録が無ければ系列に入れない（#361）。
+    expect(built.has("/chain/machida-shoten/")).toBe(false);
+    // 店のページから系列へ（#381）。
+    expect(built.get("/shop/node-901/")).toContain('href="/chain/musashiya/"');
+    // 表の notMembers の店は、店名が当たっても系列に入れない。店のページは残る。
+    const ura = near("node/11407534438", "横浜ラーメン 裏武蔵家", 35.54);
+    const withUra = seoPages([...list, ura], new Map()).files;
+    expect(withUra.get("/chain/musashiya/")).toContain("<title>武蔵家の店舗一覧（2軒）｜");
+    expect(withUra.get("/chain/musashiya/")).not.toContain("裏武蔵家");
+    expect(withUra.has("/shop/node-11407534438/")).toBe(true);
+  });
+
+  it("系列のマスターの表は、① には公式の店舗一覧、流れの一言は公式に書いてある系列だけ（#461）", () => {
+    for (const c of CHAINS) {
+      expect(["official", "brand"]).toContain(c.kind);
+      if (c.kind === "official") expect(c.list, c.name).toMatch(/^https?:\/\//);
+      else expect(c.list, c.name).toBeUndefined();
+      expect(c.slug).toMatch(/^[a-z-]+$/);
+    }
+    expect(CHAINS.filter((c) => c.lineage).map((c) => [c.name, c.lineage])).toEqual([
+      ["王道家", "王道家グループ"],
+      ["杉田家", "吉村家直系"],
+    ]);
+    expect(new Set(CHAINS.map((c) => c.slug)).size).toBe(CHAINS.length);
   });
 
   it("見出しの下に「近くの〇〇を出す」、店の少ない系列はすぐ店の一覧（#368・#423）", () => {

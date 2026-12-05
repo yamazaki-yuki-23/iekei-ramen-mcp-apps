@@ -3,6 +3,7 @@ import { legalLinksHtml } from "../../src/utils/legal-links.ts";
 import { legalMarkdown } from "./legal-markdown.ts";
 import { citySlugs } from "../data/municipalities.ts";
 import municipalities from "../../data/municipalities.json" with { type: "json" };
+import { matchBrand } from "../data/classify.ts";
 import { recordShopId } from "../data/verified-shops.ts";
 import { ALL_PREFECTURES } from "../../src/utils/prefectures.ts";
 import { SHOP_ID, shopSlug } from "../../src/utils/shop-id.ts";
@@ -456,29 +457,102 @@ const reach = (list: Shop[]) =>
   `住所・${list.some((shop) => shop.openingHours) ? "営業時間・" : ""}Google マップの道順まで。`;
 
 /**
- * 系列のページの URL（#326）。県と同じく英字にする（日本語だと貼ったときに %E7… になり読めない）。
- * 表記は系列の公式サイトのドメイン・英字表記に合わせ、無ければヘボン式（吉村家）。
- * 表に無い系列のページは作れないようにして、日本語の URL に戻さない。
+ * 系列のマスターの表（#461、オーナーの方針 2026-12-05）。系列は**この表に明示して持つ**（「2 軒以上なら自動で系列」にはしない）。
+ * - `kind`: `official` は ① 公式が家系と名乗り、公式の店舗一覧がある（店は確かめた記録 `verified.json` の `chain` だけ。#361）。
+ *   `brand` は ② 家系として扱うブランドの対応表（`KNOWN_BRANDS`）に入っている（店は記録の `chain` か、店名の対応表の照合）
+ * - `list`: 公式の店舗一覧（① のとき）。`lineage`: 流れの一言。**公式に書いてあるときだけ**（推測で「〇〇系」を付けない）
+ * - `slug`: URL の英字（#326）。系列の公式サイトのドメイン・英字表記に合わせ、無ければヘボン式。表に無い系列のページは作らない
+ * - `notMembers`: ② で店名の照合に当たっても、その系列に入れない店（店 ID → 理由）。店そのものは一覧に残る
+ * どちらの条件でも、ページに載るのは店が 2 軒からの系列だけ（`CHAIN_MIN`）。ページに ① と ② の違いは書かない（オーナーの方針）。
  */
-const chainSlugs = new Map([
-  ["町田商店", "machida-shoten"],
-  ["壱角家", "ichikakuya"],
-  ["魂心家", "konshinya"],
-  ["松壱家", "matsuichiya"],
-  ["大和家", "yamatoya"],
-  ["王道家", "oudouya"],
-  ["壱八家", "ippachiya"],
-  ["吉村家", "yoshimuraya"],
-  ["杉田家", "sugitaya"],
-]);
+interface ChainEntry {
+  name: string;
+  slug: string;
+  kind: "official" | "brand";
+  list?: string;
+  lineage?: string;
+  notMembers?: Record<string, string>;
+}
+export const CHAINS: ChainEntry[] = [
+  {
+    name: "町田商店",
+    slug: "machida-shoten",
+    kind: "official",
+    list: "https://shop.machidashoten.com/japan/all/",
+  },
+  {
+    name: "壱角家",
+    slug: "ichikakuya",
+    kind: "official",
+    list: "https://gardengroup.co.jp/brand/ichikakuya/",
+  },
+  {
+    name: "魂心家",
+    slug: "konshinya",
+    kind: "official",
+    list: "http://www.konshinya.com/shop/index.html",
+  },
+  {
+    name: "松壱家",
+    slug: "matsuichiya",
+    kind: "official",
+    list: "https://www.matsuichiya.com/shop.html",
+  },
+  { name: "大和家", slug: "yamatoya", kind: "official", list: "https://iekei-yamatoya.com/store" },
+  {
+    name: "王道家",
+    slug: "oudouya",
+    kind: "official",
+    list: "https://oudouya.com/shop-info/",
+    lineage: "王道家グループ",
+  },
+  { name: "壱八家", slug: "ippachiya", kind: "official", list: "https://ippachiya.com/stores" },
+  {
+    name: "吉村家",
+    slug: "yoshimuraya",
+    kind: "official",
+    list: "http://ieke1.com/source/yosimuraya/chokei.html",
+  },
+  {
+    name: "杉田家",
+    slug: "sugitaya",
+    kind: "official",
+    list: "https://sugitaya.com/shop/",
+    lineage: "吉村家直系",
+  },
+  {
+    name: "壱七家",
+    slug: "ichinanaya",
+    kind: "official",
+    list: "http://www.ichinanaya.com/shop/index.html",
+  },
+  {
+    name: "武蔵家",
+    slug: "musashiya",
+    kind: "brand",
+    notMembers: {
+      "node/11407534438": "オーナーの判断: 武蔵家の店ではない（店名に武蔵家を含むが、別の店）",
+    },
+  },
+  { name: "せい家", slug: "seiya", kind: "brand" },
+  { name: "武道家", slug: "budouya", kind: "brand" },
+  { name: "壱六家", slug: "ichirokuya", kind: "brand" },
+  { name: "町田家", slug: "machidaya", kind: "brand" },
+  { name: "たかさご家", slug: "takasagoya", kind: "brand" },
+  { name: "春樹", slug: "haruki", kind: "brand" },
+];
+const chainSlugs = new Map(CHAINS.map((c) => [c.name, c.slug]));
+const brandChains = new Map(
+  CHAINS.filter((c) => c.kind === "brand").map((c) => [c.name, c.notMembers ?? {}]),
+);
 const chainPath = (chain: string) => {
   const slug = chainSlugs.get(chain);
   if (!slug)
-    throw new Error(`系列の英字の名前がありません: ${chain}（seo-pages.ts の chainSlugs に足す）`);
+    throw new Error(`系列の英字の名前がありません: ${chain}（seo-pages.ts の CHAINS に足す）`);
   return `/chain/${slug}/`;
 };
-const chainLead =
-  "系列や店の公式の情報で確かめた店です。違う店を見つけたら、店のページから教えてください。";
+/** 系列のページの一言。① と ② のどちらのページにも当てはまる言い方にする（#461。違いはページに書かない）。 */
+const chainLead = "違う店を見つけたら、店のページから教えてください。";
 /** 系列のページは店が 2 軒から作る（#309）。1 軒だけだと中身が店のページとほぼ同じになる（#169 と同じ考え）。 */
 const CHAIN_MIN = 2;
 /**
@@ -691,7 +765,14 @@ export function seoPages(
       cities.set(key, group);
     }
     const record = recordOf.get(shop.id);
-    const chain = record?.basis === "chain" ? record.chain : undefined;
+    // 確かめた記録の系列が先。記録の無い店は、② の系列だけ店名の対応表の照合で拾う（① は記録だけ、#361）。
+    const brand = matchBrand([shop.name, shop.brand].filter(Boolean).join(" "));
+    const chain =
+      record?.basis === "chain"
+        ? record.chain
+        : brand && brandChains.has(brand) && !Object.hasOwn(brandChains.get(brand)!, shop.id)
+          ? brand
+          : undefined;
     if (chain) {
       chains.set(chain, [...(chains.get(chain) ?? []), shop]);
     }
@@ -759,7 +840,7 @@ export function seoPages(
         // 間違えさせないよう、説明文に出どころと、運営元のサイトではないことを書く。
         title: `${chain}の店舗一覧（${list.length}軒）｜都道府県ごとに探せる家系ラーメン`,
         heading: [`${chain}の`, "家系ラーメン", "店舗一覧"],
-        description: `${chain}の店舗一覧（${list.length}軒）を都道府県ごとに探せます。系列や店の公式の情報で確かめた店を載せています（運営元のサイトではありません）。${reach(list)}`,
+        description: `${chain}の店舗一覧（${list.length}軒）を都道府県ごとに探せます（運営元のサイトではありません）。${reach(list)}`,
         path,
         count: list.length,
         crumbs: `<a href="/area/#chains">系列</a>`,
