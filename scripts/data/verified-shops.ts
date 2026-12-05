@@ -51,6 +51,19 @@ export type GeoEntry =
       lat: number;
       lon: number;
       city?: string | null;
+    }
+  /*
+   * オーナーが国土地理院の地図（地理院地図）で指した店の位置（#462）。住所検索で番地まで当たらない店だけに使う。
+   * Google マップなど地図サービスの値は使わない。`note` に出どころ、`checked` に指した日を書く。
+   */
+  | {
+      source: "owner-map";
+      precise?: undefined;
+      note: string;
+      checked: string;
+      lat: number;
+      lon: number;
+      city?: string | null;
     };
 
 const KANJI_DIGITS = "〇一二三四五六七八九";
@@ -172,9 +185,10 @@ export function verifiedShops(
     const g = geo[geoKey(record)]!;
     /*
      * 判定の決まりを直したら、引き直さずに効くよう、残した名前で毎回確かめる。
-     * 系列の公式の店舗データの座標（source: chain-list）は住所から引いていないので、確かめない（#250）。
+     * 系列の公式の店舗データの座標（source: chain-list、#250）と、オーナーが地理院地図で指した位置
+     * （source: owner-map、#462）は住所から引いていないので、確かめない。
      */
-    if (g.source !== "chain-list" && (!g.precise || !isPrecise(g.title, record))) continue;
+    if (!g.source && (!g.precise || !isPrecise(g.title, record))) continue;
     // 市区町村は住所の頭と重なるので、残りだけを住所として出す（「盛岡市 盛岡市津志田南…」にしない）。
     const { city, address } = splitCity(record.address, g.city);
     shops.push({
