@@ -491,5 +491,6 @@
   {"id":"node/2877528127","basis":"owner","status":"open","checked":"2026-11-15","source":"official-sns","url":"https://x.com/seitenya_7108"},
   {"name":"横浜家系ラーメン みさきや","prefecture":"東京都","address":"町田市金森東3-14-15","basis":"self","status":"open","checked":"2026-11-15","source":"official-sns","url":"https://www.instagram.com/misakiya_hattori/"},
   {"name":"千家","prefecture":"神奈川県","address":"横浜市南区前里町3-75","basis":"self","status":"open","checked":"2026-11-15","source":"official-sns","url":"https://www.instagram.com/yokohamasenya/"},
-  {"name":"本ごう家","prefecture":"東京都","address":"文京区本郷3-36-9","basis":"chain","chain":"王道家","status":"open","checked":"2026-11-15","source":"official-sns","url":"https://x.com/hongouya_iekei"}
+  {"name":"本ごう家","prefecture":"東京都","address":"文京区本郷3-36-9","basis":"chain","chain":"王道家","status":"open","checked":"2026-11-15","source":"official-sns","url":"https://x.com/hongouya_iekei"},
+  {"name":"麺家 玄","prefecture":"埼玉県","address":"さいたま市大宮区北袋町1-328-2 メリービル1F","basis":"owner","status":"open","opened":"2026-11-18","checked":"2026-12-05","source":"official-sns","url":"https://x.com/menya_gen_","hours":{"text":"平日 11:00〜15:00／17:00〜21:00、土日祝 11:00〜20:00","url":"https://x.com/menya_gen_","checked":"2026-12-05"}}
 ]
