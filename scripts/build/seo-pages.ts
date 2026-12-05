@@ -758,27 +758,6 @@ function newShopsPages(records: VerifiedRecord[], shops: Shop[], today: Date) {
  * 系列は店名から推した `brand` では決めない（記録と 25 軒食い違う）。
  * `records` は verified.json の全部の記録（閉店を含む）。開店・閉店のページ（#345）に使う。
  */
-/**
- * 店の ID が変わった店の、前の店のページから新しい店のページへの 301（#473 のレビュー）。
- * OSM の店を公式の店名・住所で `verified.json` に記録し直すと ID が変わり、検索結果やブックマークの前の URL が 404 になる。
- * `corrections.json` の `movedTo` に移った先の店 ID を書く。**移った先が今のデータに無ければビルドを止める**（どこにも送らない 301 を作らない）。
- */
-export function movedShopRedirects(
-  corrections: { id?: string; movedTo?: string }[],
-  shops: Shop[],
-) {
-  const ids = new Set(shops.map((shop) => shop.id));
-  return corrections.flatMap(({ id, movedTo }) => {
-    if (!movedTo) return [];
-    if (!id || !SHOP_ID.test(id) || !ids.has(movedTo))
-      throw new Error(
-        `corrections.json の movedTo の先が今のデータにありません: ${id} → ${movedTo}`,
-      );
-    const to = shopPath({ id: movedTo } as Shop);
-    return ["/", ""].map((end) => [`/shop/${shopSlug(id)}${end}`, to] as [string, string]);
-  });
-}
-
 export function seoPages(
   shops: Shop[],
   recordOf = new Map<string, VerifiedRecord>(),

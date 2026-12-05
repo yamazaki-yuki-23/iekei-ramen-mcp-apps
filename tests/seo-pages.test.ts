@@ -1,13 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KNOWN_BRANDS } from "../scripts/data/classify.ts";
-import {
-  CHAINS,
-  movedShopRedirects,
-  domesticPhone,
-  REPORT_KINDS,
-  seoPages,
-} from "../scripts/build/seo-pages.ts";
+import { CHAINS, domesticPhone, REPORT_KINDS, seoPages } from "../scripts/build/seo-pages.ts";
 import { ReportSchema } from "../src/lib/reports";
 import { type Shop } from "../src/types";
 import { CONFIDENCE } from "../src/utils/labels";
@@ -1293,36 +1287,5 @@ describe("今のデータの店のページ（#454）", () => {
       const id = realShops.find((s) => `/shop/${s.id.replace("/", "-")}/` === path)!.id;
       expect(dates.length, path).toBe(recordOf.has(id) ? 1 : 0);
     }
-  });
-});
-
-describe("店の ID が変わった店の 301（#473 のレビュー）", () => {
-  it("corrections の movedTo から、前の店のページを新しい店のページへ送る。先が無ければ止める", () => {
-    const list = [{ ...shop, id: "verified/0123456789abcdef0123" }];
-    expect(
-      movedShopRedirects(
-        [{ id: "way/884336378", movedTo: "verified/0123456789abcdef0123" }, { id: "node/1" }],
-        list,
-      ),
-    ).toEqual([
-      ["/shop/way-884336378/", "/shop/verified-0123456789abcdef0123/"],
-      ["/shop/way-884336378", "/shop/verified-0123456789abcdef0123/"],
-    ]);
-    expect(() =>
-      movedShopRedirects([{ id: "way/1", movedTo: "verified/ffffffffffffffffffff" }], list),
-    ).toThrow("movedTo");
-  });
-
-  it("実データ: movedTo の先はどれも今のデータにあり、前の ID は今のデータに無い", async () => {
-    const real = (await import("../data/shops.json")).default as Shop[];
-    const corrections = (await import("../data/corrections.json")).default as {
-      id?: string;
-      movedTo?: string;
-    }[];
-    const moved = corrections.filter((c) => c.movedTo);
-    expect(moved.length).toBeGreaterThan(0);
-    expect(movedShopRedirects(corrections, real)).toHaveLength(moved.length * 2);
-    const ids = new Set(real.map((s) => s.id));
-    for (const c of moved) expect(ids.has(c.id!), c.id).toBe(false);
   });
 });

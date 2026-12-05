@@ -1,5 +1,5 @@
 import { appendFile, mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
-import { legalPages, movedShopRedirects, seoPages, siteHeader } from "./seo-pages.ts";
+import { legalPages, seoPages, siteHeader } from "./seo-pages.ts";
 import type { VerifiedRecord } from "./seo-pages.ts";
 import type { Shop } from "../../src/types/index.ts";
 import { legalLinksHtml } from "../../src/utils/legal-links.ts";
@@ -32,15 +32,7 @@ for (const [path, content] of [...files, ...legal]) {
 }
 await appendFile(
   new URL("_redirects", output),
-  [
-    ...redirects,
-    ...movedShopRedirects(
-      JSON.parse(await readFile(new URL("../../data/corrections.json", import.meta.url), "utf8")),
-      shops,
-    ),
-  ]
-    .map(([from, to]) => `${from} ${to} 301\n`)
-    .join(""),
+  redirects.map(([from, to]) => `${from} ${to} 301\n`).join(""),
 );
 await copyFile(
   new URL("../../src/styles/global.css", import.meta.url),

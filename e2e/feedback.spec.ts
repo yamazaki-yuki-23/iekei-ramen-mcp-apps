@@ -6,7 +6,7 @@ import { expect, type Page } from "@playwright/test";
 import { test } from "./fixtures";
 import { FEEDBACK_ACCEPTED, FEEDBACK_PAUSED } from "../src/utils/feedback-messages";
 
-const SHOP = "http://localhost:3134/shop/verified-92ef12e00d9cdbe20df1/";
+const SHOP = "http://localhost:3134/shop/way-884336378/";
 test.use({ viewport: { width: 390, height: 844 } });
 
 async function answer(page: Page, status: number, message: string) {
@@ -46,15 +46,11 @@ test("ページの下から開き、種類と本文を送ると、前のペー�
   await page.getByRole("button", { name: "送る" }).click();
   await expect(page.getByRole("status")).toHaveText(FEEDBACK_ACCEPTED);
   expect(bodies).toEqual([
-    {
-      kind: "complaint",
-      body: "地図の印が重なって押しにくい",
-      page: "/shop/verified-92ef12e00d9cdbe20df1/",
-    },
+    { kind: "complaint", body: "地図の印が重なって押しにくい", page: "/shop/way-884336378/" },
   ]);
   await expect(page.getByRole("link", { name: "元のページへ戻る" })).toHaveAttribute(
     "href",
-    "/shop/verified-92ef12e00d9cdbe20df1/",
+    "/shop/way-884336378/",
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
