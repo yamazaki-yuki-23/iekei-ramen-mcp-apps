@@ -204,8 +204,10 @@ describe("初めて来た人向けの店のページ（#255）", () => {
       new Map([["node/123", record]]),
     ).files.get("/shop/node-123/")!;
     expect(html).toContain(
-      "<dt>営業時間</dt><dd><b>11:00〜翌6:00（日曜日 11:00〜22:00）、定休日なし</b><small>（公式の記載・2026-12-05 に確認）</small>",
+      "<dt>営業時間</dt><dd><b>11:00〜翌6:00（日曜日 11:00〜22:00）、定休日なし</b><small>（公式の記載）</small>",
     );
+    // 確かめた日は「この情報について」に 1 つだけ。家系の確認（2026-10-24）より新しい営業時間の確認の日を出す。
+    expect(checkedDates(html)).toEqual(["2026-12-05"]);
     expect(html).not.toContain("10:30〜翌 1:00");
     expect(html).toContain("営業時間は公式の記載。変わることがあるので");
     for (const word of ["営業中", "営業時間外", "閉店中"]) expect(html).not.toContain(word);
@@ -286,6 +288,15 @@ const chainRecord = (chain: string, source = "chain-list") => ({
   source,
 });
 
+/** 店のページに出ている日付（YYYY-MM-DD）。「この情報について」の「確かめた日」だけに 1 つ出す（#454）。 */
+const checkedDates = (html: string) => {
+  // 電話番号（0564-25-6877）を日付と数えないよう、20XX 年の形だけ。
+  const all = html.match(/(?<!\d)20\d{2}-[01]\d-[0-3]\d(?!\d)/g) ?? [];
+  const row = html.match(/<dt>確かめた日<\/dt><dd>(\d{4}-\d{2}-\d{2})<\/dd>/)?.[1];
+  expect(all.length).toBe(row ? 1 : 0);
+  return row ? [row] : [];
+};
+
 /** 店のページの「この情報について」の「家系かどうか」の値。 */
 const about = (html: string) => html.match(/<dt>家系かどうか<\/dt><dd>([^<]*)<\/dd>/)?.[1];
 
@@ -300,23 +311,23 @@ describe("店のページの「家系かどうか」（#316）", () => {
         ],
       ]),
     );
-    expect(about(files.get("/shop/node-123/")!)).toBe("店の公式 SNS で確かめた（2026-10-31）");
+    expect(about(files.get("/shop/node-123/")!)).toBe("店の公式 SNS で確かめた");
+    expect(checkedDates(files.get("/shop/node-123/")!)).toEqual(["2026-10-31"]);
+    expect(checkedDates(files.get("/shop/way-456/")!)).toEqual([]);
     expect(about(files.get("/shop/way-456/")!)).toBe("地図の記載と既知のブランドからの推定");
     const listed = seoPages(shops, new Map([["node/123", chainRecord("試験商店")]])).files;
-    expect(about(listed.get("/shop/node-123/")!)).toBe(
-      "系列の公式の店舗一覧で確かめた（2026-10-24）",
-    );
+    expect(about(listed.get("/shop/node-123/")!)).toBe("系列の公式の店舗一覧で確かめた");
     const site = seoPages(
       shops,
       new Map([["node/123", chainRecord("試験商店", "official-site")]]),
     ).files;
-    expect(about(site.get("/shop/node-123/")!)).toBe("店の公式サイトで確かめた（2026-10-24）");
+    expect(about(site.get("/shop/node-123/")!)).toBe("店の公式サイトで確かめた");
     // 公式サイトの無い店は、運営会社の発表で確かめる（#356）。公式サイトとは書かない。
     const release = seoPages(
       shops,
       new Map([["node/123", chainRecord("試験商店", "official-release")]]),
     ).files;
-    expect(about(release.get("/shop/node-123/")!)).toBe("運営会社の発表で確かめた（2026-10-24）");
+    expect(about(release.get("/shop/node-123/")!)).toBe("運営会社の発表で確かめた");
     // 誤りの報告の案内と参考値の断りは残す。
     const html = listed.get("/shop/node-123/")!;
     expect(html).toContain("この店の情報、違っていませんか？");
@@ -335,8 +346,9 @@ describe("家系の根拠がオーナーの判断の店（#389）", () => {
     };
     const html = seoPages(shops, new Map([["node/123", record]])).files.get("/shop/node-123/")!;
     expect(about(html)).toBe(
-      "公式に家系の名乗りは無く、運営者の判断（営業は店の公式 SNS で確かめた。2026-11-15）",
+      "公式に家系の名乗りは無く、運営者の判断（営業は店の公式 SNS で確かめた）",
     );
+    expect(checkedDates(html)).toEqual(["2026-11-15"]);
   });
 });
 
@@ -1168,5 +1180,24 @@ describe("アプリの店の詳細から行く店のページ（#400）", () => 
       .map((s) => new URL(shopPageUrl(s.id), "https://iekeiramen.com").pathname)
       .filter((path) => !files.has(path));
     expect(missing).toEqual([]);
+  });
+});
+
+describe("今のデータの店のページ（#454）", () => {
+  it("確かめた日は「この情報について」に 1 店 1 つだけ。記録の無い店には日付を出さない", async () => {
+    const { recordShopId } = await import("../scripts/data/verified-shops.ts");
+    const realShops = (await import("../data/shops.json")).default as Shop[];
+    const records = (await import("../data/verified.json")).default as VerifiedRecord[];
+    const recordOf = new Map(
+      records.filter((r) => r.status === "open").map((r) => [recordShopId(r as never), r]),
+    );
+    const { files } = seoPages(realShops, recordOf, records);
+    const pages = [...files].filter(([path]) => path.startsWith("/shop/"));
+    expect(pages.length).toBe(realShops.length);
+    for (const [path, html] of pages) {
+      const dates = checkedDates(html);
+      const id = realShops.find((s) => `/shop/${s.id.replace("/", "-")}/` === path)!.id;
+      expect(dates.length, path).toBe(recordOf.has(id) ? 1 : 0);
+    }
   });
 });

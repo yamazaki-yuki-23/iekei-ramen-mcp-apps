@@ -47,7 +47,7 @@ function hoursOf(shop: Shop, record?: VerifiedRecord) {
   if (record?.status === "open" && record.hours)
     return {
       text: record.hours.text,
-      note: `公式の記載・${record.hours.checked} に確認`,
+      note: "公式の記載",
       official: true,
     };
   if (shop.openingHours)
@@ -112,9 +112,17 @@ const basisLabel = (record?: VerifiedRecord) => {
   const where = `${CHECKED_AT[record.source]}${/[A-Za-z]$/.test(CHECKED_AT[record.source]) ? " " : ""}`;
   // 公式に家系の名乗りが無い店（#389）。公式で確かめたのは営業だけなので、家系と確かめたようには書かない。
   return record.basis === "owner"
-    ? `公式に家系の名乗りは無く、運営者の判断（営業は${where}で確かめた。${record.checked}）`
-    : `${where}で確かめた（${record.checked}）`;
+    ? `公式に家系の名乗りは無く、運営者の判断（営業は${where}で確かめた）`
+    : `${where}で確かめた`;
 };
+/**
+ * 確かめた日（#454、オーナーの方針 2026-12-05）。**店のページでは「この情報について」の 1 か所に、1 店 1 つだけ出す。**
+ * 家系かどうか・営業時間など別の日に確かめたものがあれば、いちばん新しい日。ほかの場所（営業時間の横など）には出さない。
+ */
+const checkedOn = (record?: VerifiedRecord) =>
+  record?.status === "open" && CHECKED_AT[record.source]
+    ? [record.checked, record.hours?.checked].filter(Boolean).toSorted().at(-1)
+    : undefined;
 const TASTE_NOTE = ["味の分類", "既知のブランドからの参考値（食べて決めたものではありません）"];
 const REPORT_NOTE = ["違っていたら", "上の「この店の情報、違っていませんか？」から"];
 /**
@@ -140,6 +148,7 @@ function aboutRows(shop: Shop, record?: VerifiedRecord) {
   return [
     ["家系かどうか", basisLabel(record)],
     link && ["公式の情報", "", link],
+    checkedOn(record) && ["確かめた日", checkedOn(record)],
     TASTE_NOTE,
     where.length > 0 && [
       "営業時間・電話",
