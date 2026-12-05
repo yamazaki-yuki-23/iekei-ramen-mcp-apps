@@ -323,7 +323,7 @@
   {"name":"壱角家 ココリア多摩センター店","prefecture":"東京都","address":"多摩市落合1-46-1","basis":"chain","chain":"壱角家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://gardengroup.co.jp/brand/ichikakuya/"},
   {"name":"壱角家 京急鶴見店","prefecture":"神奈川県","address":"横浜市鶴見区鶴見中央4-3-4","basis":"chain","chain":"壱角家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://gardengroup.co.jp/brand/ichikakuya/"},
   {"name":"壱角家 東神奈川店","prefecture":"神奈川県","address":"横浜市神奈川区西神奈川1-8-1","basis":"chain","chain":"壱角家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://gardengroup.co.jp/brand/ichikakuya/"},
-  {"name":"壱角家 関内店","prefecture":"神奈川県","address":"横浜市中区本町2-19","osmId":"node/13704134089","basis":"chain","chain":"壱角家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://gardengroup.co.jp/brand/ichikakuya/"},
+  {"id":"node/13704134089","name":"壱角家 関内店","prefecture":"神奈川県","address":"横浜市中区本町2-19","basis":"chain","chain":"壱角家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://gardengroup.co.jp/brand/ichikakuya/"},
   {"name":"壱角家 上大岡店","prefecture":"神奈川県","address":"横浜市港南区上大岡西1-18-3","basis":"chain","chain":"壱角家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://gardengroup.co.jp/brand/ichikakuya/"},
   {"name":"壱角家 戸塚西口店","prefecture":"神奈川県","address":"横浜市戸塚区戸塚町50-7","basis":"chain","chain":"壱角家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://gardengroup.co.jp/brand/ichikakuya/"},
   {"name":"壱角家 京急川崎店","prefecture":"神奈川県","address":"川崎市川崎区砂子1-2-20","basis":"chain","chain":"壱角家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://gardengroup.co.jp/brand/ichikakuya/"},
