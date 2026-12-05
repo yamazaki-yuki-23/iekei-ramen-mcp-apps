@@ -488,12 +488,10 @@ const CHAIN_MIN = 2;
  */
 const CHAIN_CHIPS_OVER = 20;
 
-/** 「2026-10-26」→「10月26日」。 */
-const monthDay = (date: string) => `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`;
 /**
- * 開店・閉店の行の日付（#457、オーナーの方針 2026-12-05）。**出来事の日付を 1 つだけ**出し、確かめた日と出典は
- * 書かない（店のページの「この情報について」に任せる）。公式に開店日・閉店日が無い店は、確かめた日を
- * 「〇月〇日までに」と書く（その日には開いていた・閉じていた）。
+ * 開店・閉店の行の言葉（#457、オーナーの方針「年月で統一して」2026-12-05）。**行に日付は出さない**。年月は月の見出しで示す。
+ * 公式に日付が無い店で、確かめた日を出来事の日付のように見せないため。どの行も同じ体裁にする。
+ * 確かめた日と出典は書かない（店のページの「この情報について」に任せる）。
  */
 const eventDate = ({ kind, record }: NewsEntry) =>
   kind === "opened"
@@ -501,14 +499,7 @@ const eventDate = ({ kind, record }: NewsEntry) =>
     : kind === "closed"
       ? (record.closedOn ?? record.checked)
       : record.checked;
-const newsDate = ({ kind, record }: NewsEntry) =>
-  kind === "opened"
-    ? `${monthDay(record.opened as string)} 開店`
-    : kind === "found"
-      ? `${monthDay(record.checked)}までに開店`
-      : record.closedOn
-        ? `${monthDay(record.closedOn)} 閉店`
-        : `${monthDay(record.checked)}までに閉店`;
+const newsDate = ({ kind }: NewsEntry) => (kind === "closed" ? "閉店" : "開店");
 
 /** 開店・閉店の 1 行。今のデータにある店は店のページへつなぐ。 */
 const newsItem = (entry: NewsEntry) => {
@@ -536,7 +527,7 @@ const newsSection = (label: string, list: NewsEntry[]) =>
  */
 const NEW_RECENT_MONTHS = 3;
 const newLead =
-  '<p class="seo-lead">公式の情報で開店・閉店を確かめた店です。開店前の店は載せません。開店日・閉店日が公式に書いていない店は「〇月〇日までに」と書きます。</p>';
+  '<p class="seo-lead">公式の情報で開店・閉店を確かめた店です。開店前の店は載せません。月は公式の開店日・閉店日で分け、書いていない店は確かめた月に入れます。</p>';
 const monthLabel = (month: string) =>
   `${Number(month.slice(0, 4))}年${Number(month.slice(5, 7))}月`;
 

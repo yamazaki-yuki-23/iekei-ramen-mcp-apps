@@ -1068,7 +1068,7 @@ describe("公式で確かめた開店・閉店のページ（#345）", () => {
   delete (plain as { opened?: unknown }).opened;
   const today = new Date("2026-11-05T00:00:00Z");
 
-  it("記録から月ごとに作り、各行は出来事の日付を 1 つだけ 4 通りの書き方で出す（#457）", () => {
+  it("記録から月ごとに作り、各行に日付は出さず「開店」「閉店」だけ。年月は月の見出しで示す（#457）", () => {
     const closedOn = {
       ...closed,
       name: "試験家 閉店日あり",
@@ -1085,10 +1085,12 @@ describe("公式で確かめた開店・閉店のページ（#345）", () => {
     // 見出しは開店と閉店の 2 つ。開店日が公式に無い店も「開いた店」に入れ、行の書き方で分ける。
     expect(now).toContain("|開いた店|2 軒|");
     expect(now).toContain("|閉じた店|3 軒|");
-    expect(now).toContain("11月2日 開店");
-    expect(now).toContain("11月4日までに開店");
-    expect(now).toContain("11月3日 閉店");
-    expect(now).toContain("11月4日までに閉店");
+    expect(now).toContain("|試験家 新店||東京都 千代田区1-1||開店|");
+    expect(now).toContain("|試験家 日付なし||東京都 千代田区2-2||開店|");
+    expect(now).toContain("|試験家 閉店日あり||東京都 千代田区8-8||閉店|");
+    expect(now).toContain("|試験家 閉店||東京都 千代田区4-4||閉店|");
+    // 行に日付を出さない（公式に日付が無い店で、確かめた日を出来事の日付のように見せない）。
+    expect(now).not.toMatch(/\d+月\d+日/);
     // 確かめた日と出典の文は出さない（店のページの「この情報について」に任せる）。
     for (const word of [
       "確かめた（",
@@ -1100,9 +1102,9 @@ describe("公式で確かめた開店・閉店のページ（#345）", () => {
       expect(now).not.toContain(word);
     // 先月開いた店は、確かめたのが今月でも先月に置く（「今月開いた」と読ませない）。
     expect(now).not.toContain("試験家 先月");
-    expect(section(html, "2026年10月")).toContain("10月26日 開店");
-    // 新しい順。
-    expect(now.indexOf("11月4日までに開店")).toBeLessThan(now.indexOf("11月2日 開店"));
+    expect(section(html, "2026年10月")).toContain("試験家 先月");
+    // 新しい順（日付の無い店は確かめた日で並べる）。
+    expect(now.indexOf("試験家 日付なし")).toBeLessThan(now.indexOf("試験家 新店"));
     // 開店も閉店も示していない記録は載せない。
     expect(html).not.toContain("試験家 確かめただけ");
   });
@@ -1131,7 +1133,7 @@ describe("公式で確かめた開店・閉店のページ（#345）", () => {
     ).files.get("/new/")!;
     expect(section(html, "2026年11月")).toContain("試験家 営業時間");
     expect(html).not.toContain("2026年12月（今月）</h2><section");
-    expect(section(html, "2026年10月")).toContain("10月31日 閉店");
+    expect(section(html, "2026年10月")).toContain("試験家 月末閉店");
   });
 
   it("今のデータにある店は店のページへつなぎ、sitemap・都道府県の一覧から行ける", () => {
@@ -1185,7 +1187,7 @@ describe("公式で確かめた開店・閉店のページ（#345）", () => {
     expect(later.get("/new/")).toContain('href="/new/2026-11/"');
   });
 
-  it("実データ: 10 月に開いた 2 店と、11 月 23 日に閉じた野田家が、日付 1 つで出る", () => {
+  it("実データ: 10 月に開いた 2 店と、11 月に閉じた野田家が、日付なしで月の見出しの下に出る", () => {
     const real = JSON.parse(
       readFileSync(new URL("../data/verified.json", import.meta.url), "utf8"),
     );
@@ -1193,9 +1195,9 @@ describe("公式で確かめた開店・閉店のページ（#345）", () => {
     const october = section(html, "2026年10月");
     expect(october).toContain("横浜家系ラーメン 町田商店 松原店");
     expect(october).toContain("壱角家 御茶ノ水店");
-    expect(october).toContain("10月26日 開店");
-    expect(section(html, "2026年11月（今月）")).toContain("11月23日 閉店");
+    expect(section(html, "2026年11月（今月）")).toContain("壱角家 野田山崎店");
     expect(html).not.toContain("確かめた（");
+    expect(html.split('<p class="seo-caveat">')[0]).not.toMatch(/\d+月\d+日/);
   });
 });
 
