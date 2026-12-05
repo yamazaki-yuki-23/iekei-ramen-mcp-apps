@@ -5,7 +5,7 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "./fixtures";
 
-const SHOP = "http://localhost:3134/shop/way-884336378/";
+const SHOP = "http://localhost:3134/shop/verified-92ef12e00d9cdbe20df1/";
 test.use({ viewport: { width: 390, height: 844 } });
 
 /** /reports への POST を数え、ms 遅らせてから status と message を返す。 */
@@ -77,7 +77,7 @@ test("確かめている間に別の種類を押すと、問いがその種類�
   );
   await page.getByRole("button", { name: "送る", exact: true }).click();
   await expect(page.getByRole("status")).toHaveText("受け取りました。");
-  expect(bodies).toEqual([{ kind: "wrong-location", shopId: "way/884336378" }]);
+  expect(bodies).toEqual([{ kind: "wrong-location", shopId: "verified/92ef12e00d9cdbe20df1" }]);
 });
 
 test("「送る」を押したら送り終わるまでどのボタンも押せず、2 度押しても 1 件だけ送る", async ({
@@ -103,7 +103,7 @@ test("「送る」を押したら送り終わるまでどのボタンも押せ�
   );
   // 受け取ったあとも押せないまま（同じ店に続けて送らせない）。
   await expect(page.getByRole("button", { name: "場所が違う" })).toBeDisabled();
-  expect(bodies).toEqual([{ kind: "closed", shopId: "way/884336378" }]);
+  expect(bodies).toEqual([{ kind: "closed", shopId: "verified/92ef12e00d9cdbe20df1" }]);
 });
 
 test("送れなかったときは受け口の理由を出し、もう一度押せる", async ({ page }) => {
@@ -120,7 +120,7 @@ test("送れなかったときは受け口の理由を出し、もう一度押�
   );
   await expect(page.getByRole("button", { name: "場所が違う" })).toBeEnabled();
   await expect(page.getByText(/として送りますか/)).toBeHidden();
-  expect(bodies).toEqual([{ kind: "wrong-location", shopId: "way/884336378" }]);
+  expect(bodies).toEqual([{ kind: "wrong-location", shopId: "verified/92ef12e00d9cdbe20df1" }]);
 });
 
 test("「注文のしかたを見る」で頼み方のページが開く（#342）", async ({ page }) => {

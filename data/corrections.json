@@ -145,5 +145,96 @@
     "reason": "勢津家（横浜市南区万世町）は家系ではない。家系の誤判定として外す（#422）",
     "source": "オーナーの判断（2026-12-05）",
     "date": "2026-12-05"
+  },
+  {
+    "action": "exclude",
+    "id": "node/10914172252",
+    "reason": "清六家 筑波大学店と同じ店（天久保三丁目）。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "清六家の公式サイトの店舗のページ（https://www.seirock-ya.jp/tsukubadai）",
+    "date": "2026-12-05"
+  },
+  {
+    "action": "exclude",
+    "id": "way/587488456",
+    "reason": "下妻市の清六家は、運営会社の発表で別の店名に変わり、清六家としては営業していない。オーナーの判断で表示しない（#470）",
+    "source": "オーナーの判断（2026-12-05）",
+    "date": "2026-12-05"
+  },
+  {
+    "action": "exclude",
+    "id": "node/4626073695",
+    "reason": "家系ラーメン 頂㐂家 堺筋本町店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "運営会社（イタダキフーズ）の公式の店舗一覧（https://itadakifoods.com/店舗一覧/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "node/2168211833",
+    "reason": "家系ラーメン 頂㐂家 京橋店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "運営会社（イタダキフーズ）の公式の店舗一覧（https://itadakifoods.com/店舗一覧/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "node/13201946118",
+    "reason": "家系ラーメン 頂㐂家 新大阪店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "運営会社（イタダキフーズ）の公式の店舗一覧（https://itadakifoods.com/店舗一覧/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "node/13897949471",
+    "reason": "家系ラーメン 頂㐂家 阪急三国店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "運営会社（イタダキフーズ）の公式の店舗一覧（https://itadakifoods.com/店舗一覧/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "way/446469685",
+    "reason": "吟家 木更津店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "吟家の公式の店舗一覧（https://xn--wqro0p.com/location/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "node/12798194903",
+    "reason": "吟家 誉田店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "吟家の公式の店舗一覧（https://xn--wqro0p.com/location/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "node/9893419059",
+    "reason": "吟家 東金店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "吟家の公式の店舗一覧（https://xn--wqro0p.com/location/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "way/884336378",
+    "reason": "有楽家 岡崎宇頭店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "有楽家の公式の店舗一覧（https://www.yurakuya.jp/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "way/194286976",
+    "reason": "有楽家 豊川インター店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "有楽家の公式の店舗一覧（https://www.yurakuya.jp/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "way/631599082",
+    "reason": "有楽家総本店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "有楽家の公式の店舗一覧（https://www.yurakuya.jp/）",
+    "date": "2026-12-06"
+  },
+  {
+    "action": "exclude",
+    "id": "node/9928755459",
+    "reason": "店名が「横浜家系ラーメン」だけの店で、吟家 富津店（公式の住所）から 21m。同じ店として、公式の店名と住所で verified.json に記録し直す（#470）",
+    "source": "吟家の公式の店舗一覧（https://xn--wqro0p.com/location/futtsu/）",
+    "date": "2026-12-06"
   }
 ]
