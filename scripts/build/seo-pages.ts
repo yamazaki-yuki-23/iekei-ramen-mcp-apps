@@ -543,6 +543,15 @@ export const CHAINS: ChainEntry[] = [
     lineage: "京都麺家あくた川直系",
   },
   { name: "極味家", slug: "kiwamiya", kind: "official", list: "https://www.kiwamiya.co.jp/" },
+  // 頂㐂家・吟家・有楽家は #470 でリサーチャーが公式の店舗一覧と家系の名乗りを確かめた（2026-12-06）。
+  {
+    name: "頂㐂家",
+    slug: "itadakiya",
+    kind: "official",
+    list: "https://itadakifoods.com/店舗一覧/",
+  },
+  { name: "吟家", slug: "ginya", kind: "official", list: "https://xn--wqro0p.com/location/" },
+  { name: "有楽家", slug: "yurakuya", kind: "official", list: "https://www.yurakuya.jp/" },
   {
     name: "武蔵家",
     slug: "musashiya",

@@ -22,7 +22,7 @@ import { rename, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { reverse } from "./fill-areas.ts";
 import { readJson } from "./read-json.ts";
-import { geoKey, isPrecise, toAdd } from "./verified-shops.ts";
+import { geoKey, isPrecise, toGeocode, geocodeTarget } from "./verified-shops.ts";
 import type { GeoEntry, VerifiedRecord } from "./verified-shops.ts";
 
 /** 国土地理院の住所検索の応答の 1 件（GeoJSON の Feature）。 */
@@ -75,7 +75,7 @@ async function main() {
   const limitArg = process.argv.indexOf("--limit");
   const limit = limitArg === -1 ? Infinity : Number(process.argv[limitArg + 1]);
 
-  const targets = toAdd(records)
+  const targets = toGeocode(records)
     .filter((r) => !geo[geoKey(r)])
     .slice(0, limit);
   console.error(`対象 ${targets.length} 件（既に ${Object.keys(geo).length} 件を引いた）`);
@@ -83,8 +83,10 @@ async function main() {
   let failed = 0;
   for (const [i, record] of targets.entries()) {
     try {
-      const hit = await paced(() => search(geoKey(record)));
-      if (!hit || !isPrecise(hit.title, record)) {
+      // 引く住所は geocodeQuery があればそちら（#473）。鍵は画面の住所（geoKey(record)）のまま。
+      const target = geocodeTarget(record);
+      const hit = await paced(() => search(geoKey(target)));
+      if (!hit || !isPrecise(hit.title, target)) {
         geo[geoKey(record)] = { precise: false, title: hit?.title ?? null };
       } else {
         const { city } = await paced(() => reverse(hit.lat, hit.lon, record.prefecture));
@@ -102,7 +104,7 @@ async function main() {
   }
   await save(geo);
 
-  const results = toAdd(records).map((r) => geo[geoKey(r)]);
+  const results = toGeocode(records).map((r) => geo[geoKey(r)]);
   const precise = results.filter((g) => g?.precise).length;
   console.error(
     `完了: 番地の精度 ${precise} 件 / 当たらなかった ${results.filter((g) => g && !g.precise).length} 件 / 失敗 ${failed} 件`,

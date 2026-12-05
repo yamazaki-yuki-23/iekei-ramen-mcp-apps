@@ -4,12 +4,20 @@ import { distanceM } from "./classify.ts";
 
 export { geoKey, recordShopId };
 
-/** data/verified.json の 1 件のうち、今のデータにある店（id で指す）。 */
+/**
+ * data/verified.json の 1 件のうち、今のデータにある店（id で指す）。
+ * 公式の店名・住所を持つ記録は、**店の ID を変えずに**今の店の店名・住所・位置を公式のもので上書きする（#473、オーナーの方針 2026-12-06）。
+ * ID が変わらないので、店のページの URL と訪問記録がそのままつながる。
+ */
 interface ListedRecord {
   id: string;
   status: string;
   chain?: string;
   hours?: OfficialHours;
+  name?: string;
+  prefecture?: string;
+  address?: string;
+  geocodeQuery?: string;
 }
 
 /** 公式に書いてある営業時間（#454）。文は公式の記載どおり。確かめた先と日を一緒に持つ。 */
@@ -29,7 +37,19 @@ export interface AddedRecord {
   chain?: string;
   osmId?: string;
   hours?: OfficialHours;
+  /**
+   * 座標を引くときだけ使う住所の書き方（#473）。公式の住所の町名が国土地理院の書き方と違う店
+   * （「古市場」と「古市場町」など）で、オーナーが確かめた書き方。画面に出す住所は `address` のまま。
+   */
+  geocodeQuery?: string;
 }
+
+/** 公式の住所を持つ記録（今のデータに無い店と、今の店を上書きする記録）。 */
+type PlacedRecord = { prefecture: string; address: string; geocodeQuery?: string; name?: string };
+
+/** 座標を引き、番地の精度を確かめるときの住所。`geocodeQuery` があればそちら（#473）。 */
+export const geocodeTarget = <T extends PlacedRecord>(record: T): T =>
+  record.geocodeQuery ? { ...record, address: record.geocodeQuery } : record;
 
 export type VerifiedRecord = ListedRecord | AddedRecord;
 
@@ -152,6 +172,60 @@ export function splitCity(address: string, reversed: string | null | undefined) 
 export const toAdd = (records: VerifiedRecord[]) =>
   records.filter((r): r is AddedRecord => !("id" in r) && r.status === "open");
 
+/** 今の店を公式の情報で上書きする記録（#473）。公式の住所を持つ、営業中か一覧に無いだけの記録。 */
+const toOverride = (records: VerifiedRecord[]) =>
+  records.filter(
+    (r): r is ListedRecord & PlacedRecord =>
+      "id" in r &&
+      !!r.id &&
+      !!r.address &&
+      !!r.prefecture &&
+      ["open", "unlisted"].includes(r.status),
+  );
+
+/** 座標を引く記録: 足す店と、今の店を上書きする記録。 */
+export const toGeocode = (records: VerifiedRecord[]): PlacedRecord[] => [
+  ...toAdd(records),
+  ...toOverride(records),
+];
+
+/** 公式の住所から引いた位置。番地の精度で当たっていなければ undefined（町の中心に置かない）。 */
+function officialPlace(record: PlacedRecord, geo: Record<string, GeoEntry | undefined>) {
+  const g = geo[geoKey(record)];
+  if (!g || (!g.source && (!g.precise || !isPrecise(g.title, geocodeTarget(record)))))
+    return undefined;
+  // 市区町村は住所の頭と重なるので、残りだけを住所として出す（「盛岡市 盛岡市津志田南…」にしない）。
+  return { ...splitCity(record.address, g.city), lat: g.lat, lon: g.lon };
+}
+
+/**
+ * **今の店を、店の ID を変えずに公式の情報で上書きする**（#473、オーナーの方針 2026-12-06）。OSM の店と公式の店が同じとき、
+ * 店名・住所・位置（公式の住所から番地の精度で引けたとき）・系列を公式のものにする。移転した店は位置も新しい住所に移る。
+ * 番地の精度で引けなかった店は、位置を OSM のまま、店名と住所だけを公式にする。OSM のデータは記録に写さない。
+ */
+export function withOfficial(
+  shops: Shop[],
+  records: VerifiedRecord[],
+  geo: Record<string, GeoEntry | undefined>,
+): Shop[] {
+  const byId = new Map(toOverride(records).map((r) => [r.id, r]));
+  return shops.map((shop) => {
+    const record = byId.get(shop.id);
+    if (!record) return shop;
+    const place = officialPlace(record, geo);
+    const { city, address } = place ?? splitCity(record.address, undefined);
+    return {
+      ...shop,
+      ...(record.name ? { name: record.name } : {}),
+      ...(record.chain ? { brand: record.chain } : {}),
+      prefecture: record.prefecture,
+      ...(city ? { city } : {}),
+      address,
+      ...(place ? { lat: place.lat, lon: place.lon } : {}),
+    };
+  });
+}
+
 /**
  * 確かめた記録から、一覧に足す店を作る。番地の精度で座標が取れた店だけ。
  *
@@ -170,27 +244,26 @@ export function verifiedShops(
    * 止めたりしたときに、店の欠けた shops.json が正常終了で書き出される。
    * 番地まで当たらなかった店（precise: false）は引いた結果なので、止めずに飛ばす。
    */
-  const missing = toAdd(records).filter((record) => !geo[geoKey(record)]);
+  const missing = toGeocode(records).filter((record) => !geo[geoKey(record)]);
   if (missing.length > 0) {
     throw new Error(
       `座標を引いていない記録が ${missing.length} 件あります。先に npm run data:geocode を実行してください。\n  ` +
         missing
           .slice(0, 5)
-          .map((record) => `${record.name}（${geoKey(record)}）`)
+          .map((record) => `${record.name ?? ""}（${geoKey(record)}）`)
           .join("\n  "),
     );
   }
   const shops: Shop[] = [];
   for (const record of toAdd(records)) {
-    const g = geo[geoKey(record)]!;
     /*
      * 判定の決まりを直したら、引き直さずに効くよう、残した名前で毎回確かめる。
      * 系列の公式の店舗データの座標（source: chain-list、#250）と、オーナーが地理院地図で指した位置
      * （source: owner-map、#462）は住所から引いていないので、確かめない。
      */
-    if (!g.source && (!g.precise || !isPrecise(g.title, record))) continue;
-    // 市区町村は住所の頭と重なるので、残りだけを住所として出す（「盛岡市 盛岡市津志田南…」にしない）。
-    const { city, address } = splitCity(record.address, g.city);
+    const place = officialPlace(record, geo);
+    if (!place) continue;
+    const { city, address } = place;
     shops.push({
       id: recordShopId(record),
       name: record.name,
@@ -200,8 +273,8 @@ export function verifiedShops(
       prefecture: record.prefecture,
       ...(city ? { city } : {}),
       address,
-      lat: g.lat,
-      lon: g.lon,
+      lat: place.lat,
+      lon: place.lon,
       ...(record.osmId ? { osmUrl: `https://www.openstreetmap.org/${record.osmId}` } : {}),
     });
   }

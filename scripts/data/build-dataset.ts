@@ -20,6 +20,7 @@ import {
   maybeSameShop,
   nearbyShops,
   verifiedShops,
+  withOfficial,
   withVerifiedVerdict,
 } from "./verified-shops.ts";
 import {
@@ -175,13 +176,16 @@ const corrections = JSON.parse(await fs.readFile(path.join(DIR, "corrections.jso
 const verified = (await readJson(
   new URL("../../data/verified.json", import.meta.url),
 )) as VerifiedRecord[];
-const corrected = withVerifiedVerdict(applyCorrections(shops, corrections), verified);
-const candidates = verifiedShops(
+const geo = (await readJson(new URL("../../data/verified-geo.json", import.meta.url), {
+  optional: true,
+})) as Record<string, GeoEntry | undefined>;
+// 公式の店と同じ今の店は、店の ID を変えずに公式の店名・住所・位置で上書きする（#473）。
+const corrected = withOfficial(
+  withVerifiedVerdict(applyCorrections(shops, corrections), verified),
   verified,
-  (await readJson(new URL("../../data/verified-geo.json", import.meta.url), {
-    optional: true,
-  })) as Record<string, GeoEntry | undefined>,
+  geo,
 );
+const candidates = verifiedShops(verified, geo);
 /*
  * **同じ店かもしれない今の店が近くにあれば、足さない**（決まりは maybeSameShop）。足すと
  * 1 店が 2 回載る。どちらを残すかは人が確かめて verified.json を直す。近くの店は全部出す。

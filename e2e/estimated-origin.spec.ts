@@ -146,13 +146,15 @@ test("家系マッチも、推定の場所から端末の位置で出し直せ�
   const place = page.getByText(/さいたま市/).first();
   expect(await place.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   const before = await card.getAttribute("data-shop-id");
-  // 押した後も行の高さを変えない（札がずれない）。
-  const top = await card.boundingBox();
+  // 押した後も見出しの行の高さを変えない。札の上の「この先 1km 以内に…」は近くの店の数で出たり消えたりするので、
+  // データに左右されない見出しの下（フィーバーのゲージ）の位置で見る（#470 でデータが変わり、札の位置で見ると落ちた）。
+  const gauge = page.getByText("フィーバーまで");
+  const top = await gauge.boundingBox();
   await page.getByRole("button", { name: "現在地で出し直す" }).click();
   await expect(page.getByText("現在地", { exact: true })).toBeVisible();
   await expect(card).not.toHaveAttribute("data-shop-id", before ?? "");
   await expect(card).toHaveAttribute("aria-label", /^1枚目、/);
-  expect((await card.boundingBox())?.y).toBeCloseTo(top?.y ?? 0, 0);
+  expect((await gauge.boundingBox())?.y).toBeCloseTo(top?.y ?? 0, 0);
   // ボタンは出したまま（消すと行が詰まって札がずれる）。
   await expect(page.getByRole("button", { name: "現在地で出し直す" })).toBeVisible();
 });

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Shop } from "../src/types";
 import shops from "../data/shops.json";
 import verified from "../data/verified.json";
 import verifiedGeo from "../data/verified-geo.json";
@@ -9,6 +10,7 @@ import {
   nearbyShops,
   splitCity,
   verifiedShops,
+  withOfficial,
 } from "../scripts/data/verified-shops.ts";
 
 const record = {
@@ -147,6 +149,64 @@ describe("確かめた記録から足す店", () => {
     expect(verifiedShops([{ ...record, address: "一関市山目字泥田61-1" }], town as never)).toEqual(
       [],
     );
+  });
+
+  it("geocodeQuery のある店は、その書き方で番地の精度を確かめ、画面の住所は公式のまま（#473）", () => {
+    const shown = {
+      ...record,
+      address: "一関市山目字泥田61-1",
+      geocodeQuery: "一関市山目字泥田町61-1",
+    };
+    const g = {
+      "岩手県一関市山目字泥田61-1": {
+        precise: true,
+        title: "岩手県一関市山目泥田町６１番地",
+        lat: 38.93,
+        lon: 141.11,
+        city: "一関市",
+      },
+    };
+    const [shop] = verifiedShops([shown], g as never);
+    expect(shop).toMatchObject({ lat: 38.93, address: "山目字泥田61-1" });
+    // 書き方が無ければ、町名が違うので番地の精度とは見ない（今までどおり足さない）。
+    expect(verifiedShops([{ ...shown, geocodeQuery: undefined }], g as never)).toEqual([]);
+  });
+
+  it("公式の店と同じ今の店は、店の ID を変えずに店名・住所・位置を公式のもので上書きする（#473）", () => {
+    const osm = {
+      id: "node/1",
+      name: "古い店名",
+      prefecture: "岩手県",
+      city: "盛岡市",
+      address: "古い町",
+      lat: 39.6,
+      lon: 141.1,
+      taste: "unknown",
+      confidence: "confirmed",
+    } as Shop;
+    const official = { id: "node/1", ...record, status: "open" };
+    const [shop] = withOfficial([osm], [official], geo);
+    expect(shop).toMatchObject({
+      id: "node/1",
+      name: record.name,
+      city: "盛岡市",
+      address: "津志田南1-1-16",
+      lat: 39.659058,
+      lon: 141.160797,
+      brand: "町田商店",
+    });
+    // 番地の精度で引けなければ、位置は OSM のまま、店名と住所だけを公式にする。
+    const town = { "岩手県盛岡市津志田南1-1-16": { precise: false, title: "岩手県盛岡市" } };
+    expect(withOfficial([osm], [official], town as never)[0]).toMatchObject({
+      name: record.name,
+      lat: 39.6,
+      lon: 141.1,
+    });
+    // 公式の住所を持たない記録・閉店の記録は上書きしない。
+    expect(withOfficial([osm], [{ id: "node/1", basis: "self", status: "open" }], geo)[0]).toBe(
+      osm,
+    );
+    expect(withOfficial([osm], [{ ...official, status: "closed" }], geo)[0]).toBe(osm);
   });
 
   it("100m 以内の今の店を、系列を問わずに挙げる", () => {
