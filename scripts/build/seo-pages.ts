@@ -459,7 +459,8 @@ const reach = (list: Shop[]) =>
 /**
  * 系列のマスターの表（#461、オーナーの方針 2026-12-05）。系列は**この表に明示して持つ**（「2 軒以上なら自動で系列」にはしない）。
  * - `kind`: `official` は ① 公式が家系と名乗り、公式の店舗一覧がある（店は確かめた記録 `verified.json` の `chain` だけ。#361）。
- *   `brand` は ② 家系として扱うブランドの対応表（`KNOWN_BRANDS`）に入っている（店は記録の `chain` か、店名の対応表の照合）
+ *   `brand` は ② 家系として扱うブランドの対応表（`KNOWN_BRANDS`）に入っている（店は記録の `chain` か、店名の対応表の照合）。
+ *   `both` は ① と ② の両方に当たる（#470）。店は ① と同じく記録だけで決める（公式の一覧に無い店を店名で拾い直さない）
  * - `list`: 公式の店舗一覧（① のとき）。`lineage`: 流れの一言。**公式に書いてあるときだけ**（推測で「〇〇系」を付けない）
  * - `slug`: URL の英字（#326）。系列の公式サイトのドメイン・英字表記に合わせ、無ければヘボン式。表に無い系列のページは作らない
  * - `notMembers`: ② で店名の照合に当たっても、その系列に入れない店（店 ID → 理由）。店そのものは一覧に残る
@@ -468,7 +469,7 @@ const reach = (list: Shop[]) =>
 interface ChainEntry {
   name: string;
   slug: string;
-  kind: "official" | "brand";
+  kind: "official" | "brand" | "both";
   list?: string;
   lineage?: string;
   notMembers?: Record<string, string>;
@@ -506,7 +507,7 @@ export const CHAINS: ChainEntry[] = [
     list: "https://oudouya.com/shop-info/",
     lineage: "王道家グループ",
   },
-  { name: "壱八家", slug: "ippachiya", kind: "official", list: "https://ippachiya.com/stores" },
+  { name: "壱八家", slug: "ippachiya", kind: "both", list: "https://ippachiya.com/stores" },
   {
     name: "吉村家",
     slug: "yoshimuraya",
@@ -526,6 +527,22 @@ export const CHAINS: ChainEntry[] = [
     kind: "official",
     list: "http://www.ichinanaya.com/shop/index.html",
   },
+  // 鶴乃家・麺家よし川・極味家は #470 で公式の店舗一覧と家系の名乗りを確かめた。極味家の公式サイトは AI の取得を断るので、
+  // 店舗一覧と名乗りはオーナーがブラウザーで確かめた（機械で読みに行かない）。
+  {
+    name: "鶴乃家",
+    slug: "tsurunoya",
+    kind: "official",
+    list: "https://nbf-nip.com/business/tsurunoya/",
+  },
+  {
+    name: "麺家よし川",
+    slug: "menya-yoshikawa",
+    kind: "official",
+    list: "https://menya-yoshikawa.com/",
+    lineage: "京都麺家あくた川直系",
+  },
+  { name: "極味家", slug: "kiwamiya", kind: "official", list: "https://www.kiwamiya.co.jp/" },
   {
     name: "武蔵家",
     slug: "musashiya",

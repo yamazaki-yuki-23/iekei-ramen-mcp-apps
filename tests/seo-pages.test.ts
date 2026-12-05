@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { KNOWN_BRANDS } from "../scripts/data/classify.ts";
 import { CHAINS, domesticPhone, REPORT_KINDS, seoPages } from "../scripts/build/seo-pages.ts";
 import { ReportSchema } from "../src/lib/reports";
 import { type Shop } from "../src/types";
@@ -574,15 +575,19 @@ describe("系列のページ（#309）", () => {
 
   it("系列のマスターの表は、① には公式の店舗一覧、流れの一言は公式に書いてある系列だけ（#461）", () => {
     for (const c of CHAINS) {
-      expect(["official", "brand"]).toContain(c.kind);
-      if (c.kind === "official") expect(c.list, c.name).toMatch(/^https?:\/\//);
+      expect(["official", "brand", "both"]).toContain(c.kind);
+      if (c.kind !== "brand") expect(c.list, c.name).toMatch(/^https?:\/\//);
       else expect(c.list, c.name).toBeUndefined();
       expect(c.slug).toMatch(/^[a-z-]+$/);
     }
     expect(CHAINS.filter((c) => c.lineage).map((c) => [c.name, c.lineage])).toEqual([
       ["王道家", "王道家グループ"],
       ["杉田家", "吉村家直系"],
+      ["麺家よし川", "京都麺家あくた川直系"],
     ]);
+    // ② に当たる系列（brand・both）は、対応表のブランドでもある（#470）。
+    for (const brand of CHAINS.filter((c) => c.kind !== "official"))
+      expect(Object.keys(KNOWN_BRANDS), brand.name).toContain(brand.name);
     expect(new Set(CHAINS.map((c) => c.slug)).size).toBe(CHAINS.length);
   });
 
