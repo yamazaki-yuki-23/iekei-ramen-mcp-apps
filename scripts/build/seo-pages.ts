@@ -28,6 +28,8 @@ export interface VerifiedRecord {
   checked: string;
   /** 公式に書いてある開店日（YYYY-MM-DD）。開店日が書いていない店は true。 */
   opened?: string | true;
+  /** 公式に書いてある閉店日（YYYY-MM-DD。`status: closed` の記録だけ、#457）。書いていない店は持たない。 */
+  closedOn?: string;
   name?: string;
   prefecture?: string;
   address?: string;
@@ -488,22 +490,34 @@ const CHAIN_CHIPS_OVER = 20;
 
 /** 「2026-10-26」→「10月26日」。 */
 const monthDay = (date: string) => `${Number(date.slice(5, 7))}月${Number(date.slice(8, 10))}日`;
-/** 確かめた先と日付。種類だけ書き、オーナーの実食など公開しない先は書かない（#345）。 */
-const checkedAt = (record: VerifiedRecord) =>
-  `${CHECKED_AT[record.source] ? `${CHECKED_AT[record.source]}${/[A-Za-z]$/.test(CHECKED_AT[record.source]) ? " " : ""}で` : ""}確かめた（${record.checked}）`;
+/**
+ * 開店・閉店の行の日付（#457、オーナーの方針 2026-12-05）。**出来事の日付を 1 つだけ**出し、確かめた日と出典は
+ * 書かない（店のページの「この情報について」に任せる）。公式に開店日・閉店日が無い店は、確かめた日を
+ * 「〇月〇日までに」と書く（その日には開いていた・閉じていた）。
+ */
+const eventDate = ({ kind, record }: NewsEntry) =>
+  kind === "opened"
+    ? (record.opened as string)
+    : kind === "closed"
+      ? (record.closedOn ?? record.checked)
+      : record.checked;
+const newsDate = ({ kind, record }: NewsEntry) =>
+  kind === "opened"
+    ? `${monthDay(record.opened as string)} 開店`
+    : kind === "found"
+      ? `${monthDay(record.checked)}までに開店`
+      : record.closedOn
+        ? `${monthDay(record.closedOn)} 閉店`
+        : `${monthDay(record.checked)}までに閉店`;
 
 /** 開店・閉店の 1 行。今のデータにある店は店のページへつなぐ。 */
-const newsItem = ({ kind, record, shop }: NewsEntry) => {
+const newsItem = (entry: NewsEntry) => {
+  const { record, shop } = entry;
   const name = shop?.name ?? record.name ?? "";
   const where = [shop?.prefecture ?? record.prefecture, shop?.city, shop?.address ?? record.address]
     .filter(Boolean)
     .join(" ");
-  const what =
-    kind === "opened"
-      ? `${monthDay(record.opened as string)}に開店（公式に書いてある開店日）。${checkedAt(record)}`
-      : kind === "found"
-        ? `開店を${checkedAt(record)}。開店日は公式に書いてありません`
-        : `閉店を${checkedAt(record)}`;
+  const what = newsDate(entry);
   const title = shop ? `<a href="${shopPath(shop)}">${escape(name)}</a>` : escape(name);
   return `<li><strong>${title}</strong><span>${escape(where)}</span><span>${escape(what)}</span></li>`;
 };
@@ -522,7 +536,7 @@ const newsSection = (label: string, list: NewsEntry[]) =>
  */
 const NEW_RECENT_MONTHS = 3;
 const newLead =
-  '<p class="seo-lead">公式の情報で開店・閉店を確かめた店です。開店前の店は載せません。開店日は公式に書いてあるときだけ出し、無ければ確かめた日を出します。</p>';
+  '<p class="seo-lead">公式の情報で開店・閉店を確かめた店です。開店前の店は載せません。開店日・閉店日が公式に書いていない店は「〇月〇日までに」と書きます。</p>';
 const monthLabel = (month: string) =>
   `${Number(month.slice(0, 4))}年${Number(month.slice(5, 7))}月`;
 
@@ -541,14 +555,30 @@ function newsEntries(records: VerifiedRecord[], shops: Shop[]): NewsEntry[] {
     if (!kind) return [];
     const id = recordShopId(record);
     const shop = shopOf.get(id);
-    const month = (kind === "opened" ? (record.opened as string) : record.checked).slice(0, 7);
-    return [{ kind, record, month, shop: shopIds.has(id) ? shop : undefined }];
+    // 月は出来事の日付で決める（開店日・閉店日。公式に無ければ確かめた日）。営業時間などを確かめ直しても動かない。
+    const entry: NewsEntry = { kind, record, month: "", shop: shopIds.has(id) ? shop : undefined };
+    return [{ ...entry, month: eventDate(entry).slice(0, 7) }];
   });
 }
 
+/**
+ * 1 か月分の開店・閉店。行の日付の書き方で、開店日が公式にあるか（「〇月〇日 開店」）・無いか
+ * （「〇月〇日までに開店」）が分かるので、見出しは開店と閉店の 2 つだけにする（#457）。
+ */
+const newsSections = (inMonth: NewsEntry[]) => {
+  // 出来事の日付の新しい順（日付の無い開店・閉店は確かめた日で並べる）。
+  const sorted = inMonth.toSorted((a, b) => eventDate(b).localeCompare(eventDate(a)));
+  return `${newsSection(
+    "開いた店",
+    sorted.filter((e) => e.kind !== "closed"),
+  )}${newsSection(
+    "閉じた店",
+    sorted.filter((e) => e.kind === "closed"),
+  )}`;
+};
+
 const newsMonth = (inMonth: NewsEntry[], heading: string) => {
-  const of = (kind: NewsEntry["kind"]) => inMonth.filter((e) => e.kind === kind);
-  return `<h2 class="seo-section">${heading}</h2>${newsSection("開いた店", of("opened"))}${newsSection("開店を確かめた店", of("found"))}${newsSection("閉店を確かめた店", of("closed"))}`;
+  return `<h2 class="seo-section">${heading}</h2>${newsSections(inMonth)}`;
 };
 
 /**
@@ -575,9 +605,8 @@ function homeSection({
 }) {
   const month = today.toISOString().slice(0, 7);
   const inMonth = newsEntries(records, shops).filter((entry) => entry.month === month);
-  const of = (kind: NewsEntry["kind"]) => inMonth.filter((entry) => entry.kind === kind);
   const news = inMonth.length
-    ? `${newsSection("開いた店", of("opened"))}${newsSection("開店を確かめた店", of("found"))}${newsSection("閉店を確かめた店", of("closed"))}`
+    ? newsSections(inMonth)
     : '<p class="seo-note">この月は、まだありません。</p>';
   return `<section class="seo-home" aria-labelledby="home-title"><h2 class="seo-section" id="home-title">家系ラーメン ${count} 軒を、地域と系列から探す</h2><p class="seo-lead">今いる場所から近い家系ラーメンを 3 軒まで出し、地図と一覧で探せます。距離は直線距離です。${listLead}</p><h3 class="seo-home-sub">都道府県</h3>${prefLinks}${chainChips ? `<h3 class="seo-home-sub">系列</h3>${chainChips}` : ""}<h2 class="seo-section">${monthLabel(month)}の開店・閉店</h2>${news}<ul class="seo-home-links"><li><a href="/new/">公式で確かめた開店・閉店をもっと見る</a></li><li><a href="/area/">都道府県から家系ラーメンを探す</a></li><li><a href="/guide/">家系ラーメンの頼み方（お好み・卓上・ライス）</a></li><li><a href="/connect">チャットで使う方法</a></li></ul></section>`;
 }
