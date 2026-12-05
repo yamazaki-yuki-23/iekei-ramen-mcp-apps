@@ -501,5 +501,9 @@
   {"name":"極味家 明大前店","prefecture":"東京都","address":"世田谷区松原1-38-8 村山ビル1階","basis":"self","status":"open","checked":"2026-12-05","source":"official-site","url":"https://www.kiwamiya.co.jp/","hours":{"text":"月〜土 10:30〜25:00、日 10:30〜22:00","url":"https://www.kiwamiya.co.jp/","checked":"2026-12-05"}},
   {"id":"node/3006028004","basis":"owner","status":"open","checked":"2026-12-05","source":"official-sns","url":"https://www.instagram.com/hikariya1999.9.10/"},
   {"name":"洞くつ家","prefecture":"東京都","address":"武蔵野市吉祥寺南町2-8-7 B1","basis":"owner","status":"open","checked":"2026-12-05","source":"official-sns","url":"https://x.com/dokutsuya2003","hours":{"text":"11:00〜23:00、月曜定休（祝日なら翌火曜）","url":"https://x.com/dokutsuya2003","checked":"2026-12-05"}},
-  {"id":"node/4296963821","basis":"self","status":"open","checked":"2026-12-05","source":"official-site","url":"https://www.ramen-yongouya.com/","hours":{"text":"月〜土 10:00〜21:00、日・祝 7:00〜21:00、年中無休（臨時休業あり）","url":"https://www.ramen-yongouya.com/","checked":"2026-12-05"}}
+  {"id":"node/4296963821","basis":"self","status":"open","checked":"2026-12-05","source":"official-site","url":"https://www.ramen-yongouya.com/","hours":{"text":"月〜土 10:00〜21:00、日・祝 7:00〜21:00、年中無休（臨時休業あり）","url":"https://www.ramen-yongouya.com/","checked":"2026-12-05"}},
+  {"id":"node/4208466642","basis":"owner","status":"open","checked":"2026-12-05","source":"official-sns","url":"https://www.instagram.com/ojiya510/"},
+  {"id":"node/4249725676","basis":"chain","chain":"町田家","status":"open","checked":"2026-12-05","source":"official-sns","url":"https://x.com/_machidaya_"},
+  {"id":"node/4264177889","basis":"owner","status":"open","checked":"2026-12-05","source":"official-sns","url":"https://x.com/isomiya"},
+  {"name":"家系ラーメンたま家","prefecture":"東京都","address":"多摩市愛宕4-8-12","basis":"owner","status":"open","checked":"2026-12-05","source":"official-sns","url":"https://www.instagram.com/tamaya.honten/"}
 ]
