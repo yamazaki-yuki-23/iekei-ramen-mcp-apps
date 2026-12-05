@@ -31,6 +31,28 @@ export interface VerifiedRecord {
   name?: string;
   prefecture?: string;
   address?: string;
+  /** 公式に書いてある営業時間（#454）。文は公式の記載どおり。確かめた先と日を一緒に持つ。 */
+  hours?: OfficialHours;
+}
+
+/** 公式の記載の営業時間（#454）。 */
+interface OfficialHours {
+  text: string;
+  url: string;
+  checked: string;
+}
+
+/** 店のページに出す営業時間。公式の記載があればそれを、無ければ地図の記載を出す（推測で補わない）。 */
+function hoursOf(shop: Shop, record?: VerifiedRecord) {
+  if (record?.status === "open" && record.hours)
+    return {
+      text: record.hours.text,
+      note: "公式の記載",
+      official: true,
+    };
+  if (shop.openingHours)
+    return { text: openingHoursLabel(shop.openingHours), note: "地図の記載", official: false };
+  return undefined;
 }
 /** 市区町村のある店。市区町村のページに載る。 */
 type CityShop = Shop & { city: string };
@@ -90,9 +112,17 @@ const basisLabel = (record?: VerifiedRecord) => {
   const where = `${CHECKED_AT[record.source]}${/[A-Za-z]$/.test(CHECKED_AT[record.source]) ? " " : ""}`;
   // 公式に家系の名乗りが無い店（#389）。公式で確かめたのは営業だけなので、家系と確かめたようには書かない。
   return record.basis === "owner"
-    ? `公式に家系の名乗りは無く、運営者の判断（営業は${where}で確かめた。${record.checked}）`
-    : `${where}で確かめた（${record.checked}）`;
+    ? `公式に家系の名乗りは無く、運営者の判断（営業は${where}で確かめた）`
+    : `${where}で確かめた`;
 };
+/**
+ * 確かめた日（#454、オーナーの方針 2026-12-05）。**店のページでは「この情報について」の 1 か所に、1 店 1 つだけ出す。**
+ * 家系かどうか・営業時間など別の日に確かめたものがあれば、いちばん新しい日。ほかの場所（営業時間の横など）には出さない。
+ */
+const checkedOn = (record?: VerifiedRecord) =>
+  record?.status === "open" && CHECKED_AT[record.source]
+    ? [record.checked, record.hours?.checked].filter(Boolean).toSorted().at(-1)
+    : undefined;
 const TASTE_NOTE = ["味の分類", "既知のブランドからの参考値（食べて決めたものではありません）"];
 const REPORT_NOTE = ["違っていたら", "上の「この店の情報、違っていませんか？」から"];
 /**
@@ -105,18 +135,24 @@ const sourceLink = (record?: VerifiedRecord) =>
     : undefined;
 /**
  * 「この情報について」の行（#255・#367）。項目は `[見出し, 文字, HTML]`（HTML は escape しない）。
- * 営業時間・電話の行は、地図に記載があるときだけ出す（無いものを「地図の記載」と書かない）。
+ * 営業時間・電話の行は、記載があるときだけ出す（無いものを「地図の記載」と書かない）。
+ * 営業時間は公式の記載（#454）と地図の記載で書き分ける。どちらも「今営業中か」は判定しない。
  */
 function aboutRows(shop: Shop, record?: VerifiedRecord) {
   const link = sourceLink(record);
-  const hasFacts = Boolean(shop.openingHours || shop.phone);
+  const hours = hoursOf(shop, record);
+  const where = [
+    hours && `営業時間は${hours.official ? "公式の記載" : "地図の記載"}`,
+    shop.phone && "電話は地図の記載",
+  ].filter(Boolean);
   return [
     ["家系かどうか", basisLabel(record)],
     link && ["公式の情報", "", link],
+    checkedOn(record) && ["確かめた日", checkedOn(record)],
     TASTE_NOTE,
-    hasFacts && [
+    where.length > 0 && [
       "営業時間・電話",
-      `地図の記載。変わることがあるので、行く前に${link ? "上の公式の情報か、" : ""}店の公式情報で確かめてください`,
+      `${where.join("、")}。変わることがあるので、行く前に${link ? "上の公式の情報か、" : ""}店の公式情報で確かめてください`,
     ],
     REPORT_NOTE,
   ].filter(Boolean) as AboutRow[];
@@ -269,12 +305,17 @@ function nearest(shop: Shop, shops: Shop[], n: number) {
 
 /**
  * 店のページの説明文（#382）。そのページに実際に出ているものだけを挙げる。営業時間・電話は
- * 地図に記載がある店だけ、公式の情報は確かめた記録（`status: open`）のリンクがある店だけ。
+ * 記載がある店だけ（営業時間は公式の記載か地図の記載か、#454）、公式の情報は確かめた記録
+ * （`status: open`）のリンクがある店だけ。
  */
 export function shopDescription(shop: Shop, shops: Shop[], record?: VerifiedRecord) {
-  const facts = [shop.openingHours && "営業時間", shop.phone && "電話番号"].filter(Boolean);
+  const hours = hoursOf(shop, record);
+  const fromMap = [hours && !hours.official && "営業時間", shop.phone && "電話番号"].filter(
+    Boolean,
+  );
   const items = [
-    facts.length && `${facts.join("・")}（地図の記載）`,
+    hours?.official && "営業時間（公式の記載）",
+    fromMap.length && `${fromMap.join("・")}（地図の記載）`,
     sourceLink(record) && "公式の情報へのリンク",
     "Google マップの道順",
     nearest(shop, shops, NEARBY).length && "近くの家系（直線距離）",
@@ -292,12 +333,13 @@ function shopContent(
   record?: VerifiedRecord,
   chain?: { name: string; count: number },
 ) {
+  const hours = hoursOf(shop, record);
   const facts = [
-    shop.openingHours && ["営業時間", openingHoursLabel(shop.openingHours)],
-    shop.phone && ["電話", domesticPhone(shop.phone)],
-  ].filter(Boolean) as [string, string][];
+    hours && ["営業時間", hours.text, hours.note],
+    shop.phone && ["電話", domesticPhone(shop.phone), "地図の記載"],
+  ].filter(Boolean) as [string, string, string][];
   const factList = facts.length
-    ? `<dl class="seo-facts">${facts.map(([label, value]) => `<div><dt>${label}</dt><dd><b>${escape(value)}</b><small>（地図の記載）</small></dd></div>`).join("")}</dl>`
+    ? `<dl class="seo-facts">${facts.map(([label, value, source]) => `<div><dt>${label}</dt><dd><b>${escape(value)}</b><small>（${escape(source)}）</small></dd></div>`).join("")}</dl>`
     : "";
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${shop.lat}%2C${shop.lon}`;
   const near = nearest(shop, shops, NEARBY)
