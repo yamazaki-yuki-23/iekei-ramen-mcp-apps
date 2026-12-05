@@ -34,6 +34,13 @@ describe("確かめた記録（data/verified.json）", () => {
         expect(r.opened <= (r.checked as string)).toBe(true);
       }
     }
+    // 閉店日（#457）。公式に書いてある閉店の記録だけが持ち、確かめた日より後にはならない。
+    if ("closedOn" in r) {
+      expect(r.status).toBe("closed");
+      expect(r.closedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(r.closedOn as string).toISOString().slice(0, 10)).toBe(r.closedOn);
+      expect(r.closedOn <= (r.checked as string)).toBe(true);
+    }
     // 営業時間（#454）。公式の記載どおりの文と、確かめた先と日。営業中の店だけが持つ。
     if ("hours" in r) {
       const hours = r.hours as Record;
