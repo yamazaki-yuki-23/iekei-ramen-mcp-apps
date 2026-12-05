@@ -37,6 +37,7 @@
   {
     "action": "closed",
     "id": "node/2027954385",
+    "movedTo": "verified/bf2c39cd6f576d5f079a",
     "reason": "美咲家は町田市金森東へ移転し「横浜家系ラーメン みさきや」に。移転先は verified.json に記録（#389）",
     "source": "店の公式 Instagram をオーナーが確かめた",
     "date": "2026-11-15"
@@ -44,6 +45,7 @@
   {
     "action": "closed",
     "id": "node/2209583661",
+    "movedTo": "verified/3551fa93c578be8c6144",
     "reason": "とら吉家は横浜市神奈川区西神奈川3-1-1へ移転（公式の店名は「とらきち家 光」）。移転先は王道家の公式の店舗一覧で記録済み（#236・#389）",
     "source": "店の公式 X をオーナーが確かめた",
     "date": "2026-11-15"
@@ -51,6 +53,7 @@
   {
     "action": "closed",
     "id": "node/2217964556",
+    "movedTo": "verified/89632ffb7ad01b0b1c53",
     "reason": "同じ住所の店は「千家」（家系 あってりラーメンからの改名）。公式の店名で verified.json に記録（#389）",
     "source": "店の公式 Instagram・X をオーナーが確かめた",
     "date": "2026-11-15"
@@ -58,6 +61,7 @@
   {
     "action": "closed",
     "id": "node/2790187237",
+    "movedTo": "verified/07248578d1837371e906",
     "reason": "本郷家は公式の店名「本ごう家」（文京区本郷3-36-9）。公式の店名と住所で verified.json に記録（#389）",
     "source": "店名は店の公式 X、住所は食べログをオーナーが確かめた（公式に住所の記載なし）",
     "date": "2026-11-15"
@@ -86,6 +90,7 @@
   {
     "action": "exclude",
     "id": "node/3019395869",
+    "movedTo": "verified/232b807569722d48702b",
     "reason": "極味家 天王町店と同じ店（公式の住所から約 30m）。公式の店名と住所で verified.json に記録し直す（#422）",
     "source": "極味家の公式サイトの店舗一覧（https://www.kiwamiya.co.jp/、オーナーのブラウザーで確認）",
     "date": "2026-12-05"
@@ -93,6 +98,7 @@
   {
     "action": "exclude",
     "id": "node/9723486891",
+    "movedTo": "verified/3e72a1960c9d7898ff66",
     "reason": "極味家 北浦和店と同じ店（北浦和三丁目）。公式の店名と住所で verified.json に記録し直す（#422）",
     "source": "極味家の公式サイトの店舗一覧（https://www.kiwamiya.co.jp/、オーナーのブラウザーで確認）",
     "date": "2026-12-05"
@@ -100,6 +106,7 @@
   {
     "action": "closed",
     "id": "node/3256602263",
+    "movedTo": "verified/f0e4749d7b9845780dfa",
     "reason": "洞くつ家は 2026 年 9 月に吉祥寺南町2-2-4 から 2-8-7 へ移転。OSM の店は移転前の位置。公式の店名と新しい住所で verified.json に記録（#422）",
     "source": "店の公式 SNS（https://x.com/dokutsuya2003、オーナーが確認）",
     "date": "2026-12-05"
@@ -135,6 +142,7 @@
   {
     "action": "exclude",
     "id": "node/4550125542",
+    "movedTo": "verified/0dfcafabc87119ba7a9f",
     "reason": "家系ラーメンたま家（多摩市愛宕）は営業中。公式 Instagram のプロフィールの住所（愛宕4-8-12）で verified.json に記録し直すので、OSM の店は外す（#422）",
     "source": "店の公式 Instagram（https://www.instagram.com/tamaya.honten/、オーナーが確認）",
     "date": "2026-12-05"
@@ -149,6 +157,7 @@
   {
     "action": "exclude",
     "id": "node/10914172252",
+    "movedTo": "verified/3e19dda1d25d2e8d2bb5",
     "reason": "清六家 筑波大学店と同じ店（天久保三丁目）。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "清六家の公式サイトの店舗のページ（https://www.seirock-ya.jp/tsukubadai）",
     "date": "2026-12-05"
@@ -163,6 +172,7 @@
   {
     "action": "exclude",
     "id": "node/4626073695",
+    "movedTo": "verified/2ccfdfc985bd5d633f7b",
     "reason": "家系ラーメン 頂㐂家 堺筋本町店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "運営会社（イタダキフーズ）の公式の店舗一覧（https://itadakifoods.com/店舗一覧/）",
     "date": "2026-12-06"
@@ -170,6 +180,7 @@
   {
     "action": "exclude",
     "id": "node/2168211833",
+    "movedTo": "verified/844393c2a8d22a60851c",
     "reason": "家系ラーメン 頂㐂家 京橋店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "運営会社（イタダキフーズ）の公式の店舗一覧（https://itadakifoods.com/店舗一覧/）",
     "date": "2026-12-06"
@@ -177,6 +188,7 @@
   {
     "action": "exclude",
     "id": "node/13201946118",
+    "movedTo": "verified/83aa80fe4e8d41b07bf8",
     "reason": "家系ラーメン 頂㐂家 新大阪店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "運営会社（イタダキフーズ）の公式の店舗一覧（https://itadakifoods.com/店舗一覧/）",
     "date": "2026-12-06"
@@ -184,6 +196,7 @@
   {
     "action": "exclude",
     "id": "node/13897949471",
+    "movedTo": "verified/5d0cd5d27a5db385fb57",
     "reason": "家系ラーメン 頂㐂家 阪急三国店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "運営会社（イタダキフーズ）の公式の店舗一覧（https://itadakifoods.com/店舗一覧/）",
     "date": "2026-12-06"
@@ -191,6 +204,7 @@
   {
     "action": "exclude",
     "id": "way/446469685",
+    "movedTo": "verified/c49545b65da58581df7b",
     "reason": "吟家 木更津店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "吟家の公式の店舗一覧（https://xn--wqro0p.com/location/）",
     "date": "2026-12-06"
@@ -198,6 +212,7 @@
   {
     "action": "exclude",
     "id": "node/12798194903",
+    "movedTo": "verified/7c2be73e90cbae90bb4c",
     "reason": "吟家 誉田店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "吟家の公式の店舗一覧（https://xn--wqro0p.com/location/）",
     "date": "2026-12-06"
@@ -205,6 +220,7 @@
   {
     "action": "exclude",
     "id": "node/9893419059",
+    "movedTo": "verified/241135edeb448dc13100",
     "reason": "吟家 東金店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "吟家の公式の店舗一覧（https://xn--wqro0p.com/location/）",
     "date": "2026-12-06"
@@ -212,6 +228,7 @@
   {
     "action": "exclude",
     "id": "way/884336378",
+    "movedTo": "verified/92ef12e00d9cdbe20df1",
     "reason": "有楽家 岡崎宇頭店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "有楽家の公式の店舗一覧（https://www.yurakuya.jp/）",
     "date": "2026-12-06"
@@ -219,6 +236,7 @@
   {
     "action": "exclude",
     "id": "way/194286976",
+    "movedTo": "verified/012ed7d0aa2709b52784",
     "reason": "有楽家 豊川インター店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "有楽家の公式の店舗一覧（https://www.yurakuya.jp/）",
     "date": "2026-12-06"
@@ -226,6 +244,7 @@
   {
     "action": "exclude",
     "id": "way/631599082",
+    "movedTo": "verified/e1d2b70ef286076f1d7d",
     "reason": "有楽家総本店と同じ店。公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "有楽家の公式の店舗一覧（https://www.yurakuya.jp/）",
     "date": "2026-12-06"
@@ -233,6 +252,7 @@
   {
     "action": "exclude",
     "id": "node/9928755459",
+    "movedTo": "verified/0309c7c860278286c854",
     "reason": "店名が「横浜家系ラーメン」だけの店で、吟家 富津店（公式の住所）から 21m。同じ店として、公式の店名と住所で verified.json に記録し直す（#470）",
     "source": "吟家の公式の店舗一覧（https://xn--wqro0p.com/location/futtsu/）",
     "date": "2026-12-06"

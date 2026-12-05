@@ -278,6 +278,9 @@ npm run data:build     # 番地の精度で引けた店を shops.json に足す
   `data/corrections.json` の `closed` で一覧から外す。`source` に「食べログの閉店表示をオーナーが確かめた」とだけ書き、
   本文・評価・URL は写さない。公式の出典が無いので `/new/` の閉店には出さない（`/new/` は `verified.json` の `closed` だけを出す）。
   開店・営業中・系列は、これまでどおり公式の情報だけで記録する
+- **OSM の店を外して公式の店名・住所で `verified.json` に足し直したときは、`corrections.json` のその行に `movedTo`（移った先の店 ID、
+  `verified/…`）を書く**（#473 のレビュー）。ビルドが前の店のページの URL から新しい店のページへの 301 を `_redirects` に足し、
+  検索結果やブックマークの前の URL を生かす。移った先が今のデータに無ければビルドが止まる。閉店で外すだけの店には書かない
 - **移転・改名で OSM の店名や位置が古い店は、OSM の店を `corrections.json` の `closed` で外し、公式の店名・住所で
   `verified.json` に足す**（#389。`data:geocode` → `data:build`）。足す前に、同じ住所の記録がもう無いか確かめる
   （実測: とら吉家の移転先は、#236 で王道家の公式の一覧から「家系ラーメン とらきち家」として記録済みだった）。
