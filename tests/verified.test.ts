@@ -34,6 +34,16 @@ describe("確かめた記録（data/verified.json）", () => {
         expect(r.opened <= (r.checked as string)).toBe(true);
       }
     }
+    // 営業時間（#454）。公式の記載どおりの文と、確かめた先と日。営業中の店だけが持つ。
+    if ("hours" in r) {
+      const hours = r.hours as Record;
+      expect(r.status).toBe("open");
+      expect(Object.keys(hours).toSorted()).toEqual(["checked", "text", "url"]);
+      expect(text(hours.text) && (hours.text as string).length <= 100).toBe(true);
+      expect(String(hours.url)).toMatch(/^https?:\/\//);
+      expect(hours.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(new Date(hours.checked as string).toISOString().slice(0, 10)).toBe(hours.checked);
+    }
     if ("id" in r) {
       // 今のデータの店。店名・座標は OSM 側にあるので写さない（ODbL の集合データベースとして分けておく）。
       expect(shopIds.has(r.id as string)).toBe(true);

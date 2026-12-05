@@ -187,6 +187,40 @@ describe("初めて来た人向けの店のページ（#255）", () => {
     expect(shopPage([shop])).not.toContain("<dt>電話</dt>");
   });
 
+  it("公式の記載の営業時間は、確かめた日つきで地図の記載と書き分けて出す。今営業中かは判定しない（#454）", () => {
+    const hours = {
+      text: "11:00〜翌6:00（日曜日 11:00〜22:00）、定休日なし",
+      url: "https://example.com/",
+      checked: "2026-12-05",
+    };
+    const record = {
+      ...chainRecord("試験商店", "official-release"),
+      url: "https://example.com/",
+      hours,
+    };
+    // 地図の記載もある店では、公式の記載を出す（2 つを並べて食い違わせない）。
+    const html = seoPages(
+      [{ ...shop, openingHours: "10:30-25:00" }],
+      new Map([["node/123", record]]),
+    ).files.get("/shop/node-123/")!;
+    expect(html).toContain(
+      "<dt>営業時間</dt><dd><b>11:00〜翌6:00（日曜日 11:00〜22:00）、定休日なし</b><small>（公式の記載・2026-12-05 に確認）</small>",
+    );
+    expect(html).not.toContain("10:30〜翌 1:00");
+    expect(html).toContain("営業時間は公式の記載。変わることがあるので");
+    for (const word of ["営業中", "営業時間外", "閉店中"]) expect(html).not.toContain(word);
+    // 閉店・一覧に無い記録の営業時間は出さない。
+    const closed = seoPages(
+      [{ ...shop }],
+      new Map([["node/123", { ...record, status: "unlisted" }]]),
+    ).files.get("/shop/node-123/")!;
+    expect(closed).not.toContain("<dt>営業時間</dt>");
+    // 公式の記載が無い店は、今までどおり地図の記載。
+    expect(shopPage([{ ...shop, openingHours: "10:30-25:00" }])).toContain(
+      "<small>（地図の記載）</small>",
+    );
+  });
+
   it("主のボタンは Google マップの道順、2 番目は頼み方のページ（#342）", () => {
     const html = shopPage([shop]);
     expect(html).toContain(
@@ -389,6 +423,15 @@ describe("店のページの説明文（#382）", () => {
     expect(
       describedShop({ ...shop, openingHours: "11:00-22:00", phone: "+81-45-000-0000" }),
     ).toContain("。営業時間・電話番号（地図の記載）、");
+  });
+
+  it("公式の記載の営業時間は、公式の記載として挙げる（#454）", () => {
+    const record = {
+      ...chainRecord("試験商店"),
+      hours: { text: "11:00〜22:00", url: "https://example.com/", checked: "2026-12-05" },
+    };
+    const text = describedShop({ ...shop, phone: "+81-45-000-0000" }, record);
+    expect(text).toContain("。営業時間（公式の記載）、電話番号（地図の記載）、");
   });
 
   it("公式の情報は、確かめた記録（status: open）のリンクがある店だけに書く", () => {

@@ -9,6 +9,14 @@ interface ListedRecord {
   id: string;
   status: string;
   chain?: string;
+  hours?: OfficialHours;
+}
+
+/** 公式に書いてある営業時間（#454）。文は公式の記載どおり。確かめた先と日を一緒に持つ。 */
+interface OfficialHours {
+  text: string;
+  url: string;
+  checked: string;
 }
 
 /** data/verified.json の 1 件のうち、今のデータに無い店。座標は住所から引く。 */
@@ -20,6 +28,7 @@ export interface AddedRecord {
   status: string;
   chain?: string;
   osmId?: string;
+  hours?: OfficialHours;
 }
 
 export type VerifiedRecord = ListedRecord | AddedRecord;
