@@ -462,6 +462,7 @@ const reach = (list: Shop[]) =>
  *   `brand` は ② 家系として扱うブランドの対応表（`KNOWN_BRANDS`）に入っている（店は記録の `chain` か、店名の対応表の照合）
  * - `list`: 公式の店舗一覧（① のとき）。`lineage`: 流れの一言。**公式に書いてあるときだけ**（推測で「〇〇系」を付けない）
  * - `slug`: URL の英字（#326）。系列の公式サイトのドメイン・英字表記に合わせ、無ければヘボン式。表に無い系列のページは作らない
+ * - `notMembers`: ② で店名の照合に当たっても、その系列に入れない店（店 ID → 理由）。店そのものは一覧に残る
  * どちらの条件でも、ページに載るのは店が 2 軒からの系列だけ（`CHAIN_MIN`）。ページに ① と ② の違いは書かない（オーナーの方針）。
  */
 interface ChainEntry {
@@ -470,6 +471,7 @@ interface ChainEntry {
   kind: "official" | "brand";
   list?: string;
   lineage?: string;
+  notMembers?: Record<string, string>;
 }
 export const CHAINS: ChainEntry[] = [
   {
@@ -524,7 +526,14 @@ export const CHAINS: ChainEntry[] = [
     kind: "official",
     list: "http://www.ichinanaya.com/shop/index.html",
   },
-  { name: "武蔵家", slug: "musashiya", kind: "brand" },
+  {
+    name: "武蔵家",
+    slug: "musashiya",
+    kind: "brand",
+    notMembers: {
+      "node/11407534438": "オーナーの判断: 武蔵家の店ではない（店名に武蔵家を含むが、別の店）",
+    },
+  },
   { name: "せい家", slug: "seiya", kind: "brand" },
   { name: "武道家", slug: "budouya", kind: "brand" },
   { name: "壱六家", slug: "ichirokuya", kind: "brand" },
@@ -533,7 +542,9 @@ export const CHAINS: ChainEntry[] = [
   { name: "春樹", slug: "haruki", kind: "brand" },
 ];
 const chainSlugs = new Map(CHAINS.map((c) => [c.name, c.slug]));
-const brandChains = new Set(CHAINS.filter((c) => c.kind === "brand").map((c) => c.name));
+const brandChains = new Map(
+  CHAINS.filter((c) => c.kind === "brand").map((c) => [c.name, c.notMembers ?? {}]),
+);
 const chainPath = (chain: string) => {
   const slug = chainSlugs.get(chain);
   if (!slug)
@@ -759,7 +770,7 @@ export function seoPages(
     const chain =
       record?.basis === "chain"
         ? record.chain
-        : brand && brandChains.has(brand)
+        : brand && brandChains.has(brand) && !Object.hasOwn(brandChains.get(brand)!, shop.id)
           ? brand
           : undefined;
     if (chain) {

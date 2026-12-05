@@ -564,6 +564,12 @@ describe("系列のページ（#309）", () => {
     expect(built.has("/chain/machida-shoten/")).toBe(false);
     // 店のページから系列へ（#381）。
     expect(built.get("/shop/node-901/")).toContain('href="/chain/musashiya/"');
+    // 表の notMembers の店は、店名が当たっても系列に入れない。店のページは残る。
+    const ura = near("node/11407534438", "横浜ラーメン 裏武蔵家", 35.54);
+    const withUra = seoPages([...list, ura], new Map()).files;
+    expect(withUra.get("/chain/musashiya/")).toContain("<title>武蔵家の店舗一覧（2軒）｜");
+    expect(withUra.get("/chain/musashiya/")).not.toContain("裏武蔵家");
+    expect(withUra.has("/shop/node-11407534438/")).toBe(true);
   });
 
   it("系列のマスターの表は、① には公式の店舗一覧、流れの一言は公式に書いてある系列だけ（#461）", () => {
