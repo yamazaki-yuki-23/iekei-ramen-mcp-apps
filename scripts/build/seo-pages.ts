@@ -270,6 +270,7 @@ function page({
   structured,
   heading = title,
   count,
+  lineage,
   crumbs = "",
   tab = "search",
 }: {
@@ -282,11 +283,13 @@ function page({
   structured?: object | object[];
   heading?: string | string[];
   count?: number;
+  /** 系列のページの見出しの下（軒数の横）に出す系統の 1 語（#487）。 */
+  lineage?: string;
   crumbs?: string;
   tab?: TabKey | null;
 }) {
   const ld = [structured ?? []].flat();
-  return `<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escape(title)}</title><meta name="description" content="${escape(description)}">${canonical ? `<link rel="canonical" href="${origin}${path}">${ogp({ title, description, path })}` : ""}${noindex ? '<meta name="robots" content="noindex">' : ""}<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="stylesheet" href="/seo-tokens.css"><link rel="stylesheet" href="/seo.css">${ld.length ? `<script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld).replace(/</g, "\\u003c")}</script>` : ""}</head><body class="seo-page">${siteHeader(path)}<main>${crumbs ? `<p class="seo-crumbs">${crumbs}</p>` : ""}<div class="seo-head"><h1>${phrases(heading)}</h1>${count === undefined ? "" : `<span class="seo-count">${count} 軒</span>`}</div>${content}</main><footer><p class="seo-note">店舗データ: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>（<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>）。個別に確認した補正を含む場合があります。一部の店は系列の公式の店舗一覧から足し、位置は国土地理院の住所検索・地理院地図か、系列の公式の店舗データによります。</p>${legalLinksHtml()}</footer>${tabBarHtml(tab ?? undefined)}</body></html>`;
+  return `<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escape(title)}</title><meta name="description" content="${escape(description)}">${canonical ? `<link rel="canonical" href="${origin}${path}">${ogp({ title, description, path })}` : ""}${noindex ? '<meta name="robots" content="noindex">' : ""}<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180"><link rel="stylesheet" href="/seo-tokens.css"><link rel="stylesheet" href="/seo.css">${ld.length ? `<script type="application/ld+json">${JSON.stringify(ld.length === 1 ? ld[0] : ld).replace(/</g, "\\u003c")}</script>` : ""}</head><body class="seo-page">${siteHeader(path)}<main>${crumbs ? `<p class="seo-crumbs">${crumbs}</p>` : ""}<div class="seo-head"><h1>${phrases(heading)}</h1>${count === undefined ? "" : lineage ? `<span class="seo-tags"><span class="seo-count">${count} 軒</span><span class="seo-lineage">${escape(lineage)}</span></span>` : `<span class="seo-count">${count} 軒</span>`}</div>${content}</main><footer><p class="seo-note">店舗データ: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>（<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>）。個別に確認した補正を含む場合があります。一部の店は系列の公式の店舗一覧から足し、位置は国土地理院の住所検索・地理院地図か、系列の公式の店舗データによります。</p>${legalLinksHtml()}</footer>${tabBarHtml(tab ?? undefined)}</body></html>`;
 }
 
 /**
@@ -447,6 +450,18 @@ const answers = (rows: string[][]) =>
 const guideContent = () =>
   `<p class="seo-lead">食券を渡すと「お好みは？」と聞かれることがあります。答え方と、回数ごとの頼み方をまとめました。</p><h2 class="seo-section">「お好みは？」と聞かれたら</h2>${answers(PREFERENCES.map((p) => [p.label, p.options.join(" / "), p.note]))}<h2 class="seo-section">回数ごとの頼み方</h2><p class="seo-note">順に ${PREFERENCES.map(({ label }) => label).join("・")}。</p>${answers(ORDER_SETS.map(({ label, choice, why }) => [label, choice.join(" / "), why]))}<h2 class="seo-section">券売機と卓上</h2><ul class="seo-guide-tips">${SIDE_TIPS.map((tip) => `<li>${escape(tip)}</li>`).join("")}</ul><p class="seo-caveat">${escape(ORDER_DISCLAIMER)}</p><div class="seo-actions">${primary("/", "近くの 3 軒を出す")}<a class="seo-secondary" href="/area/">都道府県から探す</a></div>`;
 
+/** 系列の系統（#487）。表に無い系列のページは作らないので、ここに来る系列は表にある。 */
+const lineageOf = (chain: string) => CHAINS.find((c) => c.name === chain)?.lineage ?? "ほかの系列";
+/** 系列のチップを系統の小見出しでまとめる。系列が 1 つも無い系統の見出しは出さない（#487）。 */
+function lineageChips(items: { href: string; label: string; count: number }[]) {
+  return LINEAGES.map((lineage) => {
+    const inLineage = items.filter(({ label }) => lineageOf(label) === lineage);
+    return inLineage.length
+      ? `<h3 class="seo-lineage-head">${lineage}</h3>${chips(inLineage)}`
+      : "";
+  }).join("");
+}
+
 /** 地域のチップ。「判定した結果の〇軒」を行ごとに繰り返さず、軒数だけ添える。 */
 function chips(items: { href: string; label: string; count: number }[]) {
   return `<ul class="seo-chips">${items.map(({ href, label, count }) => `<li><a href="${href}">${escape(label)}<span>${count} 軒</span></a></li>`).join("")}</ul>`;
@@ -461,68 +476,113 @@ const reach = (list: Shop[]) =>
  * - `kind`: `official` は ① 公式が家系と名乗り、公式の店舗一覧がある（店は確かめた記録 `verified.json` の `chain` だけ。#361）。
  *   `brand` は ② 家系として扱うブランドの対応表（`KNOWN_BRANDS`）に入っている（店は記録の `chain` か、店名の対応表の照合）。
  *   `both` は ① と ② の両方に当たる（#470）。店は ① と同じく記録だけで決める（公式の一覧に無い店を店名で拾い直さない）
- * - `list`: 公式の店舗一覧（① のとき）。`lineage`: 流れの一言。**公式に書いてあるときだけ**（推測で「〇〇系」を付けない）
+ * - `list`: 公式の店舗一覧（① のとき）
+ * - `lineage`: 系統（#487）。全国の一覧の系列の段の小見出しと、系列のページの見出しの下の 1 語に出す。`lineageBasis` は根拠で、
+ *   `official`（公式の記載）か `owner`（オーナーの判断、2026-12-06 に決めた）。**推測で付けない。** 系列を足したら、
+ *   オーナーが決めるまで「ほかの系列」に置く（必須の欄なので、書き忘れると型チェックで落ちる）
  * - `slug`: URL の英字（#326）。系列の公式サイトのドメイン・英字表記に合わせ、無ければヘボン式。表に無い系列のページは作らない
  * - `notMembers`: ② で店名の照合に当たっても、その系列に入れない店（店 ID → 理由）。店そのものは一覧に残る
  * どちらの条件でも、ページに載るのは店が 2 軒からの系列だけ（`CHAIN_MIN`）。ページに ① と ② の違いは書かない（オーナーの方針）。
  */
+/** 系統（#487、オーナーの判断 2026-12-06）。この順に小見出しを出す。家系図や店ごとの系統は作らない。 */
+export const LINEAGES = [
+  "吉村家系",
+  "王道家系",
+  "本牧家系",
+  "六角家系",
+  "武蔵家系",
+  "大輝家系",
+  "野中家系",
+  "壱系",
+  "ほかの系列",
+] as const;
+type Lineage = (typeof LINEAGES)[number];
 interface ChainEntry {
   name: string;
   slug: string;
   kind: "official" | "brand" | "both";
   list?: string;
-  lineage?: string;
+  lineage: Lineage;
+  lineageBasis: "official" | "owner";
   notMembers?: Record<string, string>;
 }
 export const CHAINS: ChainEntry[] = [
   {
     name: "町田商店",
+    lineage: "壱系",
+    lineageBasis: "owner",
     slug: "machida-shoten",
     kind: "official",
     list: "https://shop.machidashoten.com/japan/all/",
   },
   {
     name: "壱角家",
+    lineage: "壱系",
+    lineageBasis: "owner",
     slug: "ichikakuya",
     kind: "official",
     list: "https://gardengroup.co.jp/brand/ichikakuya/",
   },
   {
     name: "魂心家",
+    lineage: "壱系",
+    lineageBasis: "owner",
     slug: "konshinya",
     kind: "official",
     list: "http://www.konshinya.com/shop/index.html",
   },
   {
     name: "松壱家",
+    lineage: "壱系",
+    lineageBasis: "owner",
     slug: "matsuichiya",
     kind: "official",
     list: "https://www.matsuichiya.com/shop.html",
   },
-  { name: "大和家", slug: "yamatoya", kind: "official", list: "https://iekei-yamatoya.com/store" },
+  {
+    name: "大和家",
+    lineage: "ほかの系列",
+    lineageBasis: "owner",
+    slug: "yamatoya",
+    kind: "official",
+    list: "https://iekei-yamatoya.com/store",
+  },
   {
     name: "王道家",
+    lineage: "王道家系",
+    lineageBasis: "official",
     slug: "oudouya",
     kind: "official",
     list: "https://oudouya.com/shop-info/",
-    lineage: "王道家グループ",
   },
-  { name: "壱八家", slug: "ippachiya", kind: "both", list: "https://ippachiya.com/stores" },
+  {
+    name: "壱八家",
+    lineage: "壱系",
+    lineageBasis: "owner",
+    slug: "ippachiya",
+    kind: "both",
+    list: "https://ippachiya.com/stores",
+  },
   {
     name: "吉村家",
+    lineage: "吉村家系",
+    lineageBasis: "owner",
     slug: "yoshimuraya",
     kind: "official",
     list: "http://ieke1.com/source/yosimuraya/chokei.html",
   },
   {
     name: "杉田家",
+    lineage: "吉村家系",
+    lineageBasis: "official",
     slug: "sugitaya",
     kind: "official",
     list: "https://sugitaya.com/shop/",
-    lineage: "吉村家直系",
   },
   {
     name: "壱七家",
+    lineage: "壱系",
+    lineageBasis: "owner",
     slug: "ichinanaya",
     kind: "official",
     list: "http://www.ichinanaya.com/shop/index.html",
@@ -531,64 +591,119 @@ export const CHAINS: ChainEntry[] = [
   // 店舗一覧と名乗りはオーナーがブラウザーで確かめた（機械で読みに行かない）。
   {
     name: "鶴乃家",
+    lineage: "壱系",
+    lineageBasis: "owner",
     slug: "tsurunoya",
     kind: "official",
     list: "https://nbf-nip.com/business/tsurunoya/",
   },
   {
     name: "麺家よし川",
+    lineage: "武蔵家系",
+    lineageBasis: "official",
     slug: "menya-yoshikawa",
     kind: "official",
     list: "https://menya-yoshikawa.com/",
-    lineage: "京都麺家あくた川直系",
   },
-  { name: "極味家", slug: "kiwamiya", kind: "official", list: "https://www.kiwamiya.co.jp/" },
+  {
+    name: "極味家",
+    lineage: "壱系",
+    lineageBasis: "owner",
+    slug: "kiwamiya",
+    kind: "official",
+    list: "https://www.kiwamiya.co.jp/",
+  },
   // 頂㐂家・吟家・有楽家は #470 でリサーチャーが公式の店舗一覧と家系の名乗りを確かめた（2026-12-06）。
   {
     name: "頂㐂家",
+    lineage: "壱系",
+    lineageBasis: "owner",
     slug: "itadakiya",
     kind: "official",
     list: "https://itadakifoods.com/店舗一覧/",
   },
-  { name: "吟家", slug: "ginya", kind: "official", list: "https://xn--wqro0p.com/location/" },
-  { name: "有楽家", slug: "yurakuya", kind: "official", list: "https://www.yurakuya.jp/" },
+  {
+    name: "吟家",
+    lineage: "壱系",
+    lineageBasis: "owner",
+    slug: "ginya",
+    kind: "official",
+    list: "https://xn--wqro0p.com/location/",
+  },
+  {
+    name: "有楽家",
+    lineage: "壱系",
+    lineageBasis: "owner",
+    slug: "yurakuya",
+    kind: "official",
+    list: "https://www.yurakuya.jp/",
+  },
   // 銀家は #478 でリサーチャーが公式の店舗一覧と家系の名乗り（「元祖とんこつ醤油・家系の味」）を確かめた（2026-12-06）。
   // 読みが吟家（ginya）と同じなので、slug は gin-ya にする。
-  { name: "銀家", slug: "gin-ya", kind: "official", list: "https://www.ginya-web.com/" },
+  {
+    name: "銀家",
+    lineage: "壱系",
+    lineageBasis: "owner",
+    slug: "gin-ya",
+    kind: "official",
+    list: "https://www.ginya-web.com/",
+  },
   // 赤家・龍馬家はオーナーが公式の店舗一覧を見つけた（#478、2026-12-06）。
-  { name: "赤家", slug: "akaya", kind: "official", list: "https://akaya2326.jp/支店/" },
-  { name: "龍馬家", slug: "ryomaya", kind: "official", list: "https://ryoma-ya.net/top/store/" },
+  {
+    name: "赤家",
+    lineage: "壱系",
+    lineageBasis: "owner",
+    slug: "akaya",
+    kind: "official",
+    list: "https://akaya2326.jp/支店/",
+  },
+  {
+    name: "龍馬家",
+    lineage: "壱系",
+    lineageBasis: "owner",
+    slug: "ryomaya",
+    kind: "official",
+    list: "https://ryoma-ya.net/top/store/",
+  },
   // 野中家はオーナーが公式の店舗一覧を見つけた（#481、2026-12-06）。直系の鈴木家と裏野中家も一覧の店。
   {
     name: "野中家",
+    lineage: "野中家系",
+    lineageBasis: "owner",
     slug: "nonakaya",
     kind: "official",
     list: "https://ymm-nonakaya.com/information/",
   },
   {
     name: "武蔵家",
+    lineage: "武蔵家系",
+    lineageBasis: "owner",
     slug: "musashiya",
     kind: "brand",
     notMembers: {
       "node/11407534438": "オーナーの判断: 武蔵家の店ではない（店名に武蔵家を含むが、別の店）",
     },
   },
-  { name: "せい家", slug: "seiya", kind: "brand" },
-  { name: "武道家", slug: "budouya", kind: "brand" },
-  { name: "壱六家", slug: "ichirokuya", kind: "brand" },
-  { name: "町田家", slug: "machidaya", kind: "brand" },
-  { name: "たかさご家", slug: "takasagoya", kind: "brand" },
-  { name: "春樹", slug: "haruki", kind: "brand" },
+  { name: "せい家", lineage: "ほかの系列", lineageBasis: "owner", slug: "seiya", kind: "brand" },
+  { name: "武道家", lineage: "武蔵家系", lineageBasis: "owner", slug: "budouya", kind: "brand" },
+  { name: "壱六家", lineage: "壱系", lineageBasis: "owner", slug: "ichirokuya", kind: "brand" },
+  { name: "町田家", lineage: "六角家系", lineageBasis: "owner", slug: "machidaya", kind: "brand" },
+  {
+    name: "たかさご家",
+    lineage: "六角家系",
+    lineageBasis: "owner",
+    slug: "takasagoya",
+    kind: "brand",
+  },
+  { name: "春樹", lineage: "ほかの系列", lineageBasis: "owner", slug: "haruki", kind: "brand" },
   // 家家家は公式サイトが無く、ブランドの対応表で当てる（#478、オーナーの判断 2026-12-06）。
-  { name: "家家家", slug: "ieieie", kind: "brand" },
+  { name: "家家家", lineage: "武蔵家系", lineageBasis: "owner", slug: "ieieie", kind: "brand" },
   // 寿々㐂家は公式 X（「寿々㐂家(すずきや)家系ラーメン」）が本店と曙町店の告知を出している（#481、2026-12-06）。
-  // オーナーの判断の系統（本牧家系）は公式の記載ではないので `lineage` には書かない（#481 のコメントに残してある）。
-  { name: "寿々㐂家", slug: "suzukiya", kind: "brand" },
+  { name: "寿々㐂家", lineage: "本牧家系", lineageBasis: "owner", slug: "suzukiya", kind: "brand" },
   // 大輝家は各店の公式 X に「大輝家直系」とある（#481、2026-12-06）。グループの公式 X に店舗一覧は無い。
   // 例外 2 店はオーナーの判断: 家系ラーメン大輝家AZUMA（店名に大輝家、「直系」の文字は無い）、自家製麺 大輝（投稿に「大輝家グループ各店舗」）。
-  // 系統（大輝家系）はオーナーの判断で、公式の記載ではないので `lineage` には書かない。
   // 総本店・日吉店・麺屋誠と裏大輝家もオーナーの判断（各店の公式 X なし、住所はオーナーが確かめた。2026-12-06）。
-  { name: "大輝家", slug: "daikiya", kind: "brand" },
+  { name: "大輝家", lineage: "大輝家系", lineageBasis: "owner", slug: "daikiya", kind: "brand" },
 ];
 const chainSlugs = new Map(CHAINS.map((c) => [c.name, c.slug]));
 const brandChains = new Map(
@@ -847,7 +962,7 @@ export function seoPages(
     ),
   );
   const chainLinks = chainList.length
-    ? `<h2 class="seo-section" id="chains">系列</h2>${chips(chainList.map(([name, list]) => ({ href: chainPath(name), label: name, count: list.length })))}`
+    ? `<h2 class="seo-section" id="chains">系列</h2>${lineageChips(chainList.map(([name, list]) => ({ href: chainPath(name), label: name, count: list.length })))}`
     : "";
   files.set(
     "/area/",
@@ -892,6 +1007,7 @@ export function seoPages(
         description: `${chain}の店舗一覧（${list.length}軒）を都道府県ごとに探せます（運営元のサイトではありません）。${reach(list)}`,
         path,
         count: list.length,
+        lineage: lineageOf(chain),
         crumbs: `<a href="/area/#chains">系列</a>`,
         // 「〇〇 近く」で来た人が、自分の県まで読み進めずに近い店へ行けるように（#368）。
         // 店の少ない系列はチップを出さず、ボタンのすぐ下から店の一覧にする（#423）。戻るリンクもチップへ戻るものなので出さない。
