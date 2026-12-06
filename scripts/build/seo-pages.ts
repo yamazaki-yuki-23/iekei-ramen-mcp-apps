@@ -587,14 +587,8 @@ export const CHAINS: ChainEntry[] = [
   // 大輝家は各店の公式 X に「大輝家直系」とある（#481、2026-12-06）。グループの公式 X に店舗一覧は無い。
   // 例外 2 店はオーナーの判断: 家系ラーメン大輝家AZUMA（店名に大輝家、「直系」の文字は無い）、自家製麺 大輝（投稿に「大輝家グループ各店舗」）。
   // 系統（大輝家系）はオーナーの判断で、公式の記載ではないので `lineage` には書かない。
-  {
-    name: "大輝家",
-    slug: "daikiya",
-    kind: "brand",
-    notMembers: {
-      "node/11414428288": "オーナーの判断: 裏大輝家（品川区）はまだ確かめていない",
-    },
-  },
+  // 総本店・日吉店・麺屋誠と裏大輝家もオーナーの判断（各店の公式 X なし、住所はオーナーが確かめた。2026-12-06）。
+  { name: "大輝家", slug: "daikiya", kind: "brand" },
 ];
 const chainSlugs = new Map(CHAINS.map((c) => [c.name, c.slug]));
 const brandChains = new Map(
