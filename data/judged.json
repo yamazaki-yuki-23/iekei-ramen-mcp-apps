@@ -3361,9 +3361,9 @@
  },
  "node/5010586690": {
   "tagsFingerprint": "60b6366a3025",
-  "verdict": "candidate",
+  "verdict": "confirmed",
   "taste": "unknown",
-  "why": "判定材料なし（屋号が〜家）",
+  "why": "既知ブランド 家家家",
   "raw": {
    "is_ramen_shop": 0.83,
    "name_declares_iekei": 0.05,
@@ -7141,9 +7141,9 @@
  },
  "way/157360253": {
   "tagsFingerprint": "e3369f1a95dc",
-  "verdict": "candidate",
+  "verdict": "confirmed",
   "taste": "unknown",
-  "why": "判定材料なし（屋号が〜家）",
+  "why": "既知ブランド 家家家",
   "raw": {
    "is_ramen_shop": 0.93,
    "name_declares_iekei": 0.05,
@@ -12349,9 +12349,9 @@
  },
  "node/4652695193": {
   "tagsFingerprint": "a4f4b44439a9",
-  "verdict": "candidate",
+  "verdict": "confirmed",
   "taste": "unknown",
-  "why": "判定材料なし（屋号が〜家）",
+  "why": "既知ブランド 家家家",
   "raw": {
    "is_ramen_shop": 0.93,
    "name_declares_iekei": 0.05,

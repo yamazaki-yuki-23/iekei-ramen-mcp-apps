@@ -76,6 +76,8 @@ export const KNOWN_BRANDS: Record<string, TasteKey> = {
   // 公式で確かめた大和家は、確かめた記録（verified.json）で家系になる。
   壱七家: "unknown",
   神道家: "unknown",
+  // 公式サイトは無い。オーナーの判断で系列にする（#478、2026-12-06）。「家家家」を含む店名はうちの 3 軒だけ。
+  家家家: "unknown",
 };
 
 /**
