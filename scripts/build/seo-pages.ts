@@ -1008,6 +1008,10 @@ export function seoPages(
         path,
         count: list.length,
         lineage: lineageOf(chain),
+        structured: breadcrumbs([
+          ["系列", "/area/#chains"],
+          [chain, path],
+        ]),
         crumbs: `<a href="/area/#chains">系列</a>`,
         // 「〇〇 近く」で来た人が、自分の県まで読み進めずに近い店へ行けるように（#368）。
         // 店の少ない系列はチップを出さず、ボタンのすぐ下から店の一覧にする（#423）。戻るリンクもチップへ戻るものなので出さない。
@@ -1048,6 +1052,10 @@ export function seoPages(
         path,
         noindex: allCandidates(list),
         count: list.length,
+        structured: breadcrumbs([
+          ["都道府県", "/area/"],
+          [prefecture, path],
+        ]),
         crumbs: `<a href="/area/">都道府県</a>`,
         content: `<p class="seo-lead">${listLead}</p><div class="seo-actions">${primary(`/?${new URLSearchParams({ prefecture, view: "map" })}`, `${prefecture}の地図を開く`)}<a class="seo-secondary" href="${escape(appLink(prefecture))}">${prefecture}から 3 軒に絞る</a></div><h2 class="seo-section" id="${JUMP_ID}">市区町村</h2>${cityLinks}${cityShopList(groups)}<p><a class="seo-sub-link" href="/guide/">初めての人へ: 家系ラーメンの頼み方</a></p>`,
       }),

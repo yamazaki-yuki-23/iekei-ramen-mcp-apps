@@ -528,6 +528,15 @@ describe("系列のページ（#309）", () => {
   const { files, redirects } = seoPages([...shops, tokyo], chainOf);
   const path = "/chain/machida-shoten/";
 
+  it("系列のページに、見えているパンくずの先に自分を足した BreadcrumbList を付ける（#494）", () => {
+    const list = jsonLd(files.get(path)!).find((item) => item["@type"] === "BreadcrumbList")!
+      .itemListElement as { position: number; name: string; item: string }[];
+    expect(list.map(({ position, name, item }) => [position, name, item])).toEqual([
+      [1, "系列", "https://iekeiramen.com/area/#chains"],
+      [2, "町田商店", "https://iekeiramen.com/chain/machida-shoten/"],
+    ]);
+  });
+
   it("記録の系列で、2 軒以上の系列だけページを作り、sitemap と都道府県の一覧から辿れる", () => {
     const html = files.get(path)!;
     // 「店舗一覧」を先に出し、出どころと運営元のサイトではないことを書く（#340）。
@@ -949,7 +958,7 @@ describe("検索結果と共有のための追加（#155）", () => {
     expect(seoPages(shops).files.get("/area/kanagawa/")).not.toContain("noindex");
   });
 
-  it("市区町村と店のページに、見えているリンクと同じ階層のパンくずを付ける", () => {
+  it("都道府県・市区町村・店のページに、見えているリンクと同じ階層のパンくずを付ける", () => {
     const { files } = seoPages(shops);
     const crumbs = (path: string) =>
       (
@@ -964,6 +973,11 @@ describe("検索結果と共有のための追加（#155）", () => {
     expect(crumbs("/area/kanagawa/yokohama/")).toEqual([
       [1, "神奈川県", "https://iekeiramen.com/area/kanagawa/"],
       [2, "横浜市", "https://iekeiramen.com/area/kanagawa/yokohama/"],
+    ]);
+    // 系列と都道府県のページは、見えているパンくず（seo-crumbs）の先にそのページを足した道筋（#494）。
+    expect(crumbs("/area/kanagawa/")).toEqual([
+      [1, "都道府県", "https://iekeiramen.com/area/"],
+      [2, "神奈川県", "https://iekeiramen.com/area/kanagawa/"],
     ]);
   });
 
