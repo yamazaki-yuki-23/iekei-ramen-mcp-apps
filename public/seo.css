@@ -92,6 +92,23 @@
   font-size: var(--font-size-note);
   font-variant-numeric: tabular-nums;
 }
+/* 系統の小見出し（#487）。チップのまとまりの上に小さく。 */
+.seo-lineage-head {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-heading-sm-size);
+  color: var(--color-text-primary);
+}
+/* 系列のページの軒数の横の系統（#487）。押せないので枠も影も付けない、短い文字だけ。 */
+.seo-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.seo-lineage {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-note);
+  font-weight: 700;
+}
 .seo-lead {
   margin: 0 0 var(--space-4);
   color: var(--color-text-muted);
