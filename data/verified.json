@@ -616,5 +616,19 @@
   {"name":"野中家（大阪心斎橋店）","prefecture":"大阪府","address":"大阪市中央区博労町3-6-13","basis":"chain","chain":"野中家","status":"open","checked":"2026-12-06","source":"chain-list","url":"https://ymm-nonakaya.com/information/"},
   {"name":"家系ラーメン ねばあ","prefecture":"神奈川県","address":"川崎市中原区下沼部1759-4","basis":"self","status":"open","opened":"2026-11-30","checked":"2026-12-06","source":"official-sns","url":"https://www.instagram.com/iekei.never/","hours":{"text":"火〜土 11:00〜18:00、日 11:00〜17:00、月曜定休","url":"https://www.instagram.com/iekei.never/","checked":"2026-12-06"}},
   {"id":"node/9214591606","basis":"chain","chain":"寿々㐂家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/suzukiya224"},
-  {"id":"node/6339744890","name":"寿々㐂家 曙町店","prefecture":"神奈川県","address":"横浜市中区曙町3-42","basis":"chain","chain":"寿々㐂家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/suzukiya224"}
+  {"id":"node/6339744890","name":"寿々㐂家 曙町店","prefecture":"神奈川県","address":"横浜市中区曙町3-42","basis":"chain","chain":"寿々㐂家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/suzukiya224"},
+  {"id":"node/13830665599","name":"大輝家直系家系ラーメン 大総家","prefecture":"東京都","address":"港区芝5-24-12","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/daisouya001","hours":{"text":"毎日10時ー24時","url":"https://x.com/daisouya001","checked":"2026-12-06"}},
+  {"id":"node/10779751871","name":"大輝家直系横浜家系ラーメン 大元家","prefecture":"東京都","address":"大田区北千束1-42-1","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/oomotoya001"},
+  {"name":"大輝家直系家系ラーメン 大金家","prefecture":"東京都","address":"葛飾区亀有3丁目40-5","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/iekeiooganeya"},
+  {"name":"大輝家直系横浜家系ラーメン 麺屋旭","prefecture":"東京都","address":"大田区蒲田5-18-2","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/menyaasahi001"},
+  {"name":"大輝家直系 麺屋旭 錦糸町店","prefecture":"東京都","address":"墨田区江東橋2-17-2","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/menyaasahiK"},
+  {"name":"大輝家直系 大総家 神田店","prefecture":"東京都","address":"千代田区内神田3-17-10","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/daisouyak001"},
+  {"name":"大輝家直系 大金家 門前仲町店","prefecture":"東京都","address":"江東区門前仲町2-6-2","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/ooganeyaM"},
+  {"name":"大輝家直系 麺家暁","prefecture":"東京都","address":"杉並区高円寺南4-25-13","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/menyaakatuki001"},
+  {"name":"大輝家直系家系ラーメン 大聖家","prefecture":"東京都","address":"台東区上野2-1-10","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/daiseiya001"},
+  {"name":"大輝家直系家系ラーメン 大阪家","prefecture":"大阪府","address":"大阪市中央区道頓堀1丁目東5-18","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/osakaya001"},
+  {"name":"大輝家直系家系ラーメン 龍家","prefecture":"神奈川県","address":"川崎市川崎区砂子1-7-3","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/iekeiramenryuya"},
+  {"name":"大崎家 末広町店","prefecture":"東京都","address":"千代田区外神田5-1-14","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/oosakiyaAKIBA"},
+  {"name":"家系ラーメン大輝家AZUMA","prefecture":"神奈川県","address":"川崎市中原区小杉町3-22-2","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/daikiyaazuma"},
+  {"name":"自家製麺 大輝","prefecture":"東京都","address":"大田区西糀谷4-27-8","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/tukemendaiki"}
 ]
