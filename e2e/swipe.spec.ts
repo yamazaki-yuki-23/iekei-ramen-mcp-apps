@@ -715,6 +715,8 @@ test("フィーバーに入っても、札の上端が動かない（#497）", a
   }
   await expect(label).toBeVisible();
   // 文字が大きくなる演出は残す。
-  expect(await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(20);
+  expect(await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(
+    20,
+  );
   expect((await top(page).boundingBox())!.y).toBeCloseTo(before, 0);
 });
