@@ -196,7 +196,11 @@
   line-height: 1.3em;
 }
 
+/* フィーバーの大きい文字の行の高さを先に取り、入っても札を押し下げない（#497）。 */
 .gaugeRow {
+  --fever-label-size: 22px;
+  min-height: calc(var(--fever-label-size) * 1.5);
+  line-height: 1.5;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -212,7 +216,7 @@
 
 .feverOn .gaugeLabel {
   color: var(--gold);
-  font-size: 22px;
+  font-size: var(--fever-label-size);
   letter-spacing: 0.1em;
   text-shadow: 0 2px 0 var(--color-accent-fill);
 }

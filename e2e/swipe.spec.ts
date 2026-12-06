@@ -700,3 +700,21 @@ test("札の上の「この先 1km 以内に…」の有無で、札の上端が
   expect(seen.size).toBe(2);
   expect(seen.get(true)).toBeCloseTo(seen.get(false)!, 0);
 });
+
+test("フィーバーに入っても、札の上端が動かない（#497）", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 844 });
+  await open(page);
+  const label = page.getByText("フィーバー", { exact: true });
+  // 行きたいを続けてフィーバーに入れる。札の上の段（#474）が変わっても上端は同じなので、どの札で比べてもよい。
+  const before = (await top(page).boundingBox())!.y;
+  for (let i = 0; i < 20 && !(await label.isVisible()); i += 1) {
+    const id = await top(page).getAttribute("aria-label");
+    await page.keyboard.press("ArrowRight");
+    await expect(top(page)).not.toHaveAttribute("aria-label", id ?? "");
+    await page.waitForTimeout(260);
+  }
+  await expect(label).toBeVisible();
+  // 文字が大きくなる演出は残す。
+  expect(await label.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(20);
+  expect((await top(page).boundingBox())!.y).toBeCloseTo(before, 0);
+});
