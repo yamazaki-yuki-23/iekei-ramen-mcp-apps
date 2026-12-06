@@ -240,11 +240,17 @@
   position: relative;
 }
 
+/*
+ * 問いかけの段は、2 行目（「この先 1km 以内に、あと N 軒」など）の高さを先に取っておく（#474）。
+ * 2 行目は近くの店の数で出たり消えたりし、取っておかないと札の上端が約 6px 上下した。
+ * 行は上に寄せる（中央に寄せると、2 行目が無いときに 1 行目が下がって文字が動く）。
+ */
 .ask {
-  min-height: 2.6em;
+  min-height: calc(1.35em + var(--space-2) + var(--font-size-note) * 1.35);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  align-content: flex-start;
   gap: var(--space-2);
   margin: 0;
   font-weight: 700;
