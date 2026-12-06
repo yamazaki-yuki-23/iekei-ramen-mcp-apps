@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { KNOWN_BRANDS } from "../scripts/data/classify.ts";
-import { CHAINS, domesticPhone, REPORT_KINDS, seoPages } from "../scripts/build/seo-pages.ts";
+import {
+  CHAINS,
+  domesticPhone,
+  LINEAGES,
+  REPORT_KINDS,
+  seoPages,
+} from "../scripts/build/seo-pages.ts";
 import { ReportSchema } from "../src/lib/reports";
 import { type Shop } from "../src/types";
 import { CONFIDENCE } from "../src/utils/labels";
@@ -549,6 +555,31 @@ describe("系列のページ（#309）", () => {
     expect(seoPages(shops).files.get("/area/")).not.toContain('id="chains"');
   });
 
+  it("全国の一覧の系列の段は系統の小見出しでまとめ、系列のページの見出しの下に系統を 1 語出す（#487）", () => {
+    const list = [
+      near("node/901", "武蔵家", 35.5),
+      near("node/902", "横浜家系ラーメン 武蔵家 菊名店", 35.51),
+      near("node/905", "たかさご家", 35.52),
+      near("node/906", "たかさご家 二号店", 35.53),
+    ];
+    const { files: built } = seoPages(list, new Map());
+    const area = built.get("/area/")!;
+    const heads = [...area.matchAll(/<h3 class="seo-lineage-head">([^<]+)<\/h3>/g)].map(
+      (m) => m[1],
+    );
+    // 表の順（六角家系が武蔵家系より先）。系列が無い系統の見出しは出さない。
+    expect(heads).toEqual(["六角家系", "武蔵家系"]);
+    expect(area.indexOf("六角家系")).toBeLessThan(area.indexOf('href="/chain/takasagoya/"'));
+    expect(area.indexOf('href="/chain/takasagoya/"')).toBeLessThan(area.indexOf("武蔵家系"));
+    // 系列のページは、軒数の札の横に系統の 1 語だけ。
+    expect(built.get("/chain/musashiya/")).toContain(
+      '<span class="seo-count">2 軒</span><span class="seo-lineage">武蔵家系</span>',
+    );
+    // 都道府県のページと店のページには系統を出さない（店ごとの系統は作らない）。
+    expect(built.get("/area/kanagawa/") ?? "").not.toContain("seo-lineage");
+    expect(built.get("/shop/node-901/")).not.toContain("武蔵家系");
+  });
+
   it("② の系列（対応表のブランド）は店名の照合で拾い、① の系列は確かめた記録だけで決める（#461）", () => {
     const list = [
       near("node/901", "武蔵家", 35.5),
@@ -573,17 +604,23 @@ describe("系列のページ（#309）", () => {
     expect(withUra.has("/shop/node-11407534438/")).toBe(true);
   });
 
-  it("系列のマスターの表は、① には公式の店舗一覧、流れの一言は公式に書いてある系列だけ（#461）", () => {
+  it("系列のマスターの表は、① には公式の店舗一覧、系統と根拠はすべての系列にある（#461・#487）", () => {
     for (const c of CHAINS) {
       expect(["official", "brand", "both"]).toContain(c.kind);
       if (c.kind !== "brand") expect(c.list, c.name).toMatch(/^https?:\/\//);
       else expect(c.list, c.name).toBeUndefined();
       expect(c.slug).toMatch(/^[a-z-]+$/);
     }
-    expect(CHAINS.filter((c) => c.lineage).map((c) => [c.name, c.lineage])).toEqual([
-      ["王道家", "王道家グループ"],
-      ["杉田家", "吉村家直系"],
-      ["麺家よし川", "京都麺家あくた川直系"],
+    // 系統は 9 つの見出しのどれか。根拠は公式の記載かオーナーの判断（#487）。
+    for (const c of CHAINS) {
+      expect(LINEAGES, c.name).toContain(c.lineage);
+      expect(["official", "owner"], c.name).toContain(c.lineageBasis);
+    }
+    // 公式の記載が根拠なのは、杉田家（吉村家直系）・王道家（王道家グループ）・麺家よし川の 3 つ。
+    expect(CHAINS.filter((c) => c.lineageBasis === "official").map((c) => c.name)).toEqual([
+      "王道家",
+      "杉田家",
+      "麺家よし川",
     ]);
     // ② に当たる系列（brand・both）は、対応表のブランドでもある（#470）。
     for (const brand of CHAINS.filter((c) => c.kind !== "official"))
