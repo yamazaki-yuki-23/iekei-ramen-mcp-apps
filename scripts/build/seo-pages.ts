@@ -558,6 +558,13 @@ export const CHAINS: ChainEntry[] = [
   // 赤家・龍馬家はオーナーが公式の店舗一覧を見つけた（#478、2026-12-06）。
   { name: "赤家", slug: "akaya", kind: "official", list: "https://akaya2326.jp/支店/" },
   { name: "龍馬家", slug: "ryomaya", kind: "official", list: "https://ryoma-ya.net/top/store/" },
+  // 野中家はオーナーが公式の店舗一覧を見つけた（#481、2026-12-06）。直系の鈴木家と裏野中家も一覧の店。
+  {
+    name: "野中家",
+    slug: "nonakaya",
+    kind: "official",
+    list: "https://ymm-nonakaya.com/information/",
+  },
   {
     name: "武蔵家",
     slug: "musashiya",
