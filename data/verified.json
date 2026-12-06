@@ -11,7 +11,6 @@
   {"id":"way/422810627","basis":"chain","chain":"町田商店","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://shop.machidashoten.com/japan/all/"},
   {"id":"way/479877109","basis":"chain","chain":"町田商店","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://shop.machidashoten.com/japan/all/"},
   {"id":"way/727626073","basis":"chain","chain":"町田商店","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://shop.machidashoten.com/japan/all/"},
-  {"id":"node/1933277284","basis":"chain","chain":"町田商店","status":"unlisted","checked":"2026-10-24","source":"chain-list","url":"https://shop.machidashoten.com/japan/all/"},
   {"id":"node/2028147343","basis":"chain","chain":"町田商店","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://shop.machidashoten.com/japan/all/"},
   {"id":"node/3397863812","basis":"chain","chain":"町田商店","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://shop.machidashoten.com/japan/all/"},
   {"id":"node/4167164250","basis":"chain","chain":"町田商店","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://shop.machidashoten.com/japan/all/"},
@@ -402,8 +401,8 @@
   {"name":"福山魂心家","prefecture":"広島県","address":"福山市手城町4-33-24","basis":"chain","chain":"魂心家","status":"open","checked":"2026-10-24","source":"chain-list","url":"http://www.konshinya.com/shop/index.html"},
   {"name":"尾道魂心家","prefecture":"広島県","address":"尾道市高須町583-1-5","basis":"chain","chain":"魂心家","status":"open","checked":"2026-10-24","source":"chain-list","url":"http://www.konshinya.com/shop/index.html"},
   {"id":"node/11369731130","basis":"chain","chain":"王道家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://oudouya.com/shop-info/"},
-  {"id":"node/6294073090","basis":"chain","chain":"王道家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://oudouya.com/shop-info/"},
-  {"id":"way/1070833719","basis":"chain","chain":"王道家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://oudouya.com/shop-info/"},
+  {"id":"node/6294073090","name":"家系ラーメン王道 王道之印","prefecture":"神奈川県","address":"横浜市磯子区上中里町669-1","basis":"chain","chain":"王道家","status":"open","checked":"2026-12-06","source":"chain-list","url":"https://oudouya.com/shop-info/","hours":{"text":"11:00〜21:00（木曜のみ20:00まで）、月曜定休","url":"https://oudouya.com/shop-info/","checked":"2026-12-06"}},
+  {"id":"way/1070833719","name":"家系ラーメン 神道家","prefecture":"千葉県","address":"野田市山崎2166-2","basis":"chain","chain":"王道家","status":"open","checked":"2026-12-06","source":"chain-list","url":"https://oudouya.com/shop-info/","hours":{"text":"平日・祝 11:00〜23:00、日 11:00〜22:00、月曜定休","url":"https://oudouya.com/shop-info/","checked":"2026-12-06"}},
   {"name":"王道家","prefecture":"千葉県","address":"柏市明原1-7-26","basis":"chain","chain":"王道家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://oudouya.com/shop-info/"},
   {"name":"家系ラーメン 王道家 本店","prefecture":"茨城県","address":"取手市寺田4988","basis":"chain","chain":"王道家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://oudouya.com/shop-info/"},
   {"id":"node/2209583661","name":"家系ラーメン とらきち家","prefecture":"神奈川県","address":"横浜市神奈川区西神奈川3-1-1","basis":"chain","chain":"王道家","status":"open","checked":"2026-10-24","source":"chain-list","url":"https://oudouya.com/shop-info/"},
@@ -614,5 +613,8 @@
   {"name":"野中家（西早稲田店）","prefecture":"東京都","address":"新宿区西早稲田2丁目15-7","basis":"chain","chain":"野中家","status":"open","checked":"2026-12-06","source":"chain-list","url":"https://ymm-nonakaya.com/information/"},
   {"name":"野中家（桜木町店）","prefecture":"神奈川県","address":"横浜市中区花咲町2丁目62-5","basis":"chain","chain":"野中家","status":"open","checked":"2026-12-06","source":"chain-list","url":"https://ymm-nonakaya.com/information/"},
   {"name":"野中家（赤坂店）","prefecture":"東京都","address":"港区赤坂3丁目13-1","basis":"chain","chain":"野中家","status":"open","checked":"2026-12-06","source":"chain-list","url":"https://ymm-nonakaya.com/information/"},
-  {"name":"野中家（大阪心斎橋店）","prefecture":"大阪府","address":"大阪市中央区博労町3-6-13","basis":"chain","chain":"野中家","status":"open","checked":"2026-12-06","source":"chain-list","url":"https://ymm-nonakaya.com/information/"}
+  {"name":"野中家（大阪心斎橋店）","prefecture":"大阪府","address":"大阪市中央区博労町3-6-13","basis":"chain","chain":"野中家","status":"open","checked":"2026-12-06","source":"chain-list","url":"https://ymm-nonakaya.com/information/"},
+  {"name":"家系ラーメン ねばあ","prefecture":"神奈川県","address":"川崎市中原区下沼部1759-4","basis":"self","status":"open","opened":"2026-11-30","checked":"2026-12-06","source":"official-sns","url":"https://www.instagram.com/iekei.never/","hours":{"text":"火〜土 11:00〜18:00、日 11:00〜17:00、月曜定休","url":"https://www.instagram.com/iekei.never/","checked":"2026-12-06"}},
+  {"id":"node/9214591606","basis":"chain","chain":"寿々㐂家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/suzukiya224"},
+  {"id":"node/6339744890","name":"寿々㐂家 曙町店","prefecture":"神奈川県","address":"横浜市中区曙町3-42","basis":"chain","chain":"寿々㐂家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/suzukiya224"}
 ]

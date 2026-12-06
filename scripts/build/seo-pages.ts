@@ -581,6 +581,9 @@ export const CHAINS: ChainEntry[] = [
   { name: "春樹", slug: "haruki", kind: "brand" },
   // 家家家は公式サイトが無く、ブランドの対応表で当てる（#478、オーナーの判断 2026-12-06）。
   { name: "家家家", slug: "ieieie", kind: "brand" },
+  // 寿々㐂家は公式 X（「寿々㐂家(すずきや)家系ラーメン」）が本店と曙町店の告知を出している（#481、2026-12-06）。
+  // オーナーの判断の系統（本牧家系）は公式の記載ではないので `lineage` には書かない（#481 のコメントに残してある）。
+  { name: "寿々㐂家", slug: "suzukiya", kind: "brand" },
 ];
 const chainSlugs = new Map(CHAINS.map((c) => [c.name, c.slug]));
 const brandChains = new Map(
