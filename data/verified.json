@@ -630,5 +630,8 @@
   {"name":"大輝家直系家系ラーメン 龍家","prefecture":"神奈川県","address":"川崎市川崎区砂子1-7-3","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/iekeiramenryuya"},
   {"name":"大崎家 末広町店","prefecture":"東京都","address":"千代田区外神田5-1-14","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/oosakiyaAKIBA"},
   {"name":"家系ラーメン大輝家AZUMA","prefecture":"神奈川県","address":"川崎市中原区小杉町3-22-2","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/daikiyaazuma"},
-  {"name":"自家製麺 大輝","prefecture":"東京都","address":"大田区西糀谷4-27-8","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/tukemendaiki"}
+  {"name":"自家製麺 大輝","prefecture":"東京都","address":"大田区西糀谷4-27-8","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/tukemendaiki"},
+  {"name":"大輝家 総本店","prefecture":"東京都","address":"大田区蒲田4-16-8","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/daikiyakoushiki"},
+  {"name":"大輝家 日吉店","prefecture":"神奈川県","address":"横浜市港北区日吉2-2-5","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/daikiyakoushiki"},
+  {"name":"大輝家直系 麺屋誠","prefecture":"東京都","address":"目黒区目黒1-4-10","basis":"chain","chain":"大輝家","status":"open","checked":"2026-12-06","source":"official-sns","url":"https://x.com/daikiyakoushiki"}
 ]
