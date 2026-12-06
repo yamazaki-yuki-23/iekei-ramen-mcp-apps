@@ -552,6 +552,12 @@ export const CHAINS: ChainEntry[] = [
   },
   { name: "吟家", slug: "ginya", kind: "official", list: "https://xn--wqro0p.com/location/" },
   { name: "有楽家", slug: "yurakuya", kind: "official", list: "https://www.yurakuya.jp/" },
+  // 銀家は #478 でリサーチャーが公式の店舗一覧と家系の名乗り（「元祖とんこつ醤油・家系の味」）を確かめた（2026-12-06）。
+  // 読みが吟家（ginya）と同じなので、slug は gin-ya にする。
+  { name: "銀家", slug: "gin-ya", kind: "official", list: "https://www.ginya-web.com/" },
+  // 赤家・龍馬家はオーナーが公式の店舗一覧を見つけた（#478、2026-12-06）。
+  { name: "赤家", slug: "akaya", kind: "official", list: "https://akaya2326.jp/支店/" },
+  { name: "龍馬家", slug: "ryomaya", kind: "official", list: "https://ryoma-ya.net/top/store/" },
   {
     name: "武蔵家",
     slug: "musashiya",
@@ -566,6 +572,8 @@ export const CHAINS: ChainEntry[] = [
   { name: "町田家", slug: "machidaya", kind: "brand" },
   { name: "たかさご家", slug: "takasagoya", kind: "brand" },
   { name: "春樹", slug: "haruki", kind: "brand" },
+  // 家家家は公式サイトが無く、ブランドの対応表で当てる（#478、オーナーの判断 2026-12-06）。
+  { name: "家家家", slug: "ieieie", kind: "brand" },
 ];
 const chainSlugs = new Map(CHAINS.map((c) => [c.name, c.slug]));
 const brandChains = new Map(
