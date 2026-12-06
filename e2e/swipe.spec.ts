@@ -680,3 +680,23 @@ test("JavaScript を待たずに、上の行（ロゴと見出し）を先に出
   // 骨組み（HTML だけ）と React の画面で、見出しの位置がずれない（入れ替わるときに跳ねない）。
   expect(await place(false)).toEqual(await place(true));
 });
+
+test("札の上の「この先 1km 以内に…」の有無で、札の上端が動かない（#474）", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 844 });
+  await open(page);
+  // 行きたいとパスを交互に押して進む。行きたいが続くとフィーバー（ゲージの文字が大きくなる演出）に、
+  // パスが 3 回続くと味の札に入り、どちらも別の理由で札の上の段が高くなるので、ここでは避ける。
+  const seen = new Map<boolean, number>();
+  for (let i = 0; i < 30 && seen.size < 2; i += 1) {
+    const hasSub = (await ask(page).locator("small").count()) > 0;
+    const y = (await top(page).boundingBox())!.y;
+    if (!seen.has(hasSub)) seen.set(hasSub, y);
+    const before = await top(page).getAttribute("aria-label");
+    await page.keyboard.press(i % 2 === 0 ? "ArrowRight" : "ArrowLeft");
+    await expect(top(page)).not.toHaveAttribute("aria-label", before ?? "");
+    await page.waitForTimeout(260);
+  }
+  // 行がある札と無い札の両方を見たうえで、上端が同じ。
+  expect(seen.size).toBe(2);
+  expect(seen.get(true)).toBeCloseTo(seen.get(false)!, 0);
+});
